@@ -336,6 +336,12 @@ body[data-sec="room"] .bar{left:352px}
 #appbar .appchip{border-radius:6px;box-shadow:none}
 #appbar .appchip button{font-size:11px;padding:4px 8px}
 #appbar .appchip button[data-e]{padding:4px 7px 4px 2px}
+#loading{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#loading[hidden]{display:none}
+#loading .ldbox{display:flex;flex-direction:column;align-items:center;gap:13px;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh);border-radius:16px;padding:22px 30px}
+#loading .ldspin{width:88px;height:88px;border-radius:50%;object-fit:cover;animation:ldspin 1.15s linear infinite;will-change:transform}
+#loading .ldbox span{font:600 13px var(--display);color:var(--ink);letter-spacing:.02em}
+@keyframes ldspin{to{transform:rotate(360deg)}}
 #app-pop{position:absolute;top:56px;right:12px;width:min(280px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:8px;z-index:3}
 #app-pop[hidden]{display:none}
 #app-pop strong{font:600 15px var(--display)}
@@ -387,6 +393,7 @@ body[data-sec="room"] .bar{left:352px}
     </div>
   </div>
   <div id="appbar"><div class="apps" id="apps" aria-label="Applications"></div></div>
+  <div id="loading" hidden aria-live="polite"><div class="ldbox"><img src="icons/loading.jpg" alt="" class="ldspin"><span>Loading model…</span></div></div>
 </main>
 </div>
 <style>
@@ -669,7 +676,7 @@ function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);pl
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
 /* swap a placed built-in item to another variant, keeping its position, angle and scale */
 function applyVariant(it,i){it._obj=LIB[i].obj.clone();it.variant=LIB[i].vfile;it.name=LIB[i].name;if(LIB[i].baseHX!=null){it.baseHX=LIB[i].baseHX;it.baseHZ=LIB[i].baseHZ}else{delete it.baseHX;delete it.baseHZ}rebuildItem(it);commit()}
-function swapVariantTo(it,file){if(!it.lib)return;loadBuilt(it.lib,file).then(function(i){if(sel()!==it)return;applyVariant(it,i)},function(){msg('This size loads on the deployed site. It is not bundled into this preview.')})}
+function swapVariantTo(it,file){if(!it.lib)return;showLoad(1);loadBuilt(it.lib,file).then(function(i){if(sel()!==it)return;applyVariant(it,i)},function(){msg('This size loads on the deployed site. It is not bundled into this preview.')}).then(function(){showLoad(0)})}
 function swapVariant(it){var c=it.lib?catEntry(it.lib):null;if(!c||!c.variants||c.variants.length<2)return;
   var cur=variantOf(c,it.variant),idx=c.variants.indexOf(cur),nv=c.variants[(idx+1)%c.variants.length];swapVariantTo(it,nv.file)}
 function detach(list){list.forEach(function(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh)})}
@@ -783,14 +790,14 @@ insp.addEventListener('click',function(e){var b=e.target.closest('button'),list=
 var GAPS=[0,50,100,200,300],tentEditCid=null,tentEditTiles=null;
 function fillGap(sel,val){sel.innerHTML=GAPS.map(function(g){return '<option value="'+g+'">'+g+' mm</option>'}).join('');sel.value=val}
 function clearTentPreview(){tentPreview.forEach(function(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh)});tentPreview=[]}
-function openTentCfg(c){tentEditCid=null;tentEditTiles=null;setSel([]);loadBuilt(c.key).then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
+function openTentCfg(c){tentEditCid=null;tentEditTiles=null;setSel([]);showLoad(1);loadBuilt(c.key).then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
     fillGap($('tent-gl'),100);fillGap($('tent-gs'),100);$('tent-drop').value=300;$('tent-title').textContent='BuzziTent cluster';$('tentcfg').hidden=false;buildTentPreview()},
-    function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
-function openTentCfgEdit(cid){var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;var t0=tiles[0];setSel([]);
+    function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')}).then(function(){showLoad(0)})}
+function openTentCfgEdit(cid){var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;var t0=tiles[0];setSel([]);showLoad(1);
   loadBuilt('buzzitent').then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
     tentEditCid=cid;tentEditTiles=tiles;tiles.forEach(function(t){if(t._mesh)t._mesh.visible=false});
     fillGap($('tent-gl'),t0.cgl||0);fillGap($('tent-gs'),t0.cgs||0);$('tent-drop').value=t0.cdrop||0;$('tent-title').textContent='Change BuzziTent cluster';$('tentcfg').hidden=false;buildTentPreview()},
-    function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
+    function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')}).then(function(){showLoad(0)})}
 /* remove a BuzziTent cluster from every application at once */
 function removeClusterAll(cid){S.apps.forEach(function(app){for(var i=app.items.length-1;i>=0;i--){var t=app.items[i];if(t.cluster===cid){if(t._mesh&&t._mesh.parent)t._mesh.parent.remove(t._mesh);app.items.splice(i,1)}}});setSel([]);renderScrub();if(!$('layers').hidden)renderLayers();commit()}
 function askAllAppsCluster(cid){if(S.apps.length<2)return;var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;
@@ -924,7 +931,8 @@ function renderCat(){function okc(c){return true}
   var bl=CATALOG.filter(function(c){return c.mount===curMount&&okc(c.category)}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'',false,c.category==='acoustics')}).join('');
   $('cat-built').innerHTML=bl||'<p class="note" style="margin:0">None here</p>';
   Array.prototype.forEach.call($('mtabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.m===curMount)})}
-function placeBuilt(b,key,vfile){b.disabled=true;loadBuilt(key,vfile).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})}
+function showLoad(on){var el=$('loading');if(el)el.hidden=!on}
+function placeBuilt(b,key,vfile){b.disabled=true;showLoad(1);loadBuilt(key,vfile).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false;showLoad(0)})}
 function openVariants(b,c){var vp=$('varpop');vp.innerHTML='<b>'+esc(c.name)+'</b>'+c.variants.map(function(v,j){return '<button class="btn" data-vf="'+esc(v.file)+'" data-j="'+j+'">'+esc(v.label)+'</button>'}).join('');
   var pane=$('p-furn'),pr=pane.getBoundingClientRect(),br=b.getBoundingClientRect();vp.hidden=false;var w=vp.offsetWidth;
   vp.style.left=Math.max(8,Math.min(br.left-pr.left,pane.clientWidth-w-8))+'px';vp.style.top=(b.offsetTop+b.offsetHeight+6)+'px';
@@ -933,8 +941,8 @@ document.addEventListener('click',function(e){if(!e.target.closest('#varpop')&&!
 $('cat-built').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var c=catEntry(b.dataset.k);
   if(c&&c.cluster){openTentCfg(c);return}
   if(c&&c.variants&&c.variants.length){placeBuilt(b,c.key,c.variants[0].file);return}
-  b.disabled=true;
-  loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})});
+  b.disabled=true;showLoad(1);
+  loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false;showLoad(0)})});
 $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curMount=b.dataset.m;renderCat()}});
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
 function setSection(n){section=n;document.body.setAttribute('data-sec',n);stopPlay();

@@ -24,12 +24,12 @@
     "file": "BuzziCube 3D Solo.glb",
     "icon": "icons/buzzicube-3d-solo.jpg",
     "absorption": [
-      0.70,
-      1.20,
-      1.10,
-      1.10,
-      1.10,
-      1.00
+      0.7,
+      1.2,
+      1.1,
+      1.1,
+      1.1,
+      1.0
     ]
   },
   {
@@ -69,7 +69,7 @@
       3.21,
       3.55,
       3.47,
-      3.90
+      3.9
     ]
   },
   {
@@ -80,12 +80,12 @@
     "file": "BuzziPleat Ripple 1500 D.glb",
     "icon": "icons/pleat-ripple.jpg",
     "absorption": [
-      0.50,
-      1.50,
-      2.40,
-      2.80,
-      3.20,
-      3.50
+      0.5,
+      1.5,
+      2.4,
+      2.8,
+      3.2,
+      3.5
     ]
   },
   {
@@ -96,12 +96,12 @@
     "file": "BuzziPleat Ripple 1M Dia.glb",
     "icon": "icons/pleat-ripple.jpg",
     "absorption": [
-      0.20,
-      0.50,
-      0.90,
-      1.20,
-      1.40,
-      1.60
+      0.2,
+      0.5,
+      0.9,
+      1.2,
+      1.4,
+      1.6
     ]
   },
   {
@@ -250,5 +250,120 @@
       3.6,
       3.4
     ]
+  },
+  {
+    "key": "bowi",
+    "name": "Bowi",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/bowi.jpg",
+    "variants": [
+      {
+        "label": "Unfolded",
+        "file": "Bowi.glb"
+      },
+      {
+        "label": "Folded",
+        "file": "Bowi folded.glb"
+      }
+    ]
+  },
+  {
+    "key": "maari-stool",
+    "name": "Maari Stool",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/maari-stool.jpg",
+    "file": "Maari stool.glb"
+  },
+  {
+    "key": "nia-chair",
+    "name": "Nia Chair",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/nia-chair.jpg",
+    "file": "Nia sitting.glb"
+  },
+  {
+    "key": "nia-stool",
+    "name": "Nia Stool",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/nia-stool.jpg",
+    "file": "Nia stool.glb"
+  },
+  {
+    "key": "planes-rectangle",
+    "name": "Planes Rectangle",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/planes-rectangle.jpg",
+    "variants": [
+      {
+        "label": "Unfolded",
+        "file": "Planes Collab Table.glb"
+      },
+      {
+        "label": "Folded",
+        "file": "Planes rectangle folded.glb"
+      }
+    ]
+  },
+  {
+    "key": "planes-pebble",
+    "name": "Planes Pebble",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/planes-pebble.jpg",
+    "variants": [
+      {
+        "label": "Unfolded",
+        "file": "Planes pebble.glb"
+      },
+      {
+        "label": "Folded",
+        "file": "planes pebble folded.glb"
+      }
+    ]
+  },
+  {
+    "key": "popup-table",
+    "name": "Popup Table",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/popup-table.jpg",
+    "file": "Popup.glb"
+  },
+  {
+    "key": "buzzishroom",
+    "name": "BuzziShroom",
+    "category": "acoustics",
+    "mount": "floor",
+    "icon": "icons/buzzishroom.jpg",
+    "file": "BuzziShroom.glb",
+    "absorption": [
+      1.71,
+      2.76,
+      3.28,
+      3.43,
+      3.46,
+      3.36
+    ]
+  },
+  {
+    "key": "tate-soft",
+    "name": "Tate Soft Chair",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/tate-soft.jpg",
+    "file": "Tate soft.glb"
+  },
+  {
+    "key": "tate-soft-stool",
+    "name": "Tate Soft Stool",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/tate-soft-stool.jpg",
+    "file": "Tate soft stool.glb"
   }
 ]
