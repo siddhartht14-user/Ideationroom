@@ -361,6 +361,7 @@ body[data-sec="room"] .bar{left:352px}
     <button class="btn" id="undo" title="Undo (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
     <button class="btn" id="redo" title="Redo (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Redo</button>
     <button class="btn" id="dim" aria-pressed="true" title="Show wall dimensions">Dimensions</button>
+    <button class="btn" id="ceil" aria-pressed="true" title="Hide ceiling products to edit furniture">Hide ceiling</button>
     <button class="btn" id="clear">Remove all items</button>
     <button class="btn" id="reset">Reset room</button>
     <button class="btn" id="help" aria-expanded="false" aria-controls="hint" aria-label="Tips" title="Tips">?</button>
@@ -552,7 +553,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 
 /* ---------- state: one room, several named applications (layouts) ---------- */
 function defRoom(){return{w:6000,d:4500,h:2800,walls:{A:'hard',B:'facade',C:'glass',D:'hard'},door:{wall:'C',pos:1000,w:1000,h:2100},display:{wall:'A',ratio:'16:9',w:1880,x:3000,y:1400}}}
-var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curMount='floor',section='room',dispAlarm=false,scrubbing=false,scrubSeg=null,scrubT=0,tentPreview=[],tentTileX=1.4,tentTileZ=0.95,showDim=true;
+var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curMount='floor',section='room',dispAlarm=false,scrubbing=false,scrubSeg=null,scrubT=0,tentPreview=[],tentTileX=1.4,tentTileZ=0.95,showDim=true,showCeil=true;
 function load(s){
   var room=s&&s.room&&s.room.walls&&s.room.door&&s.room.display?s.room:defRoom(),d=room.display;
   if(d.size!=null){if(!d.size)d.wall='none';d.w=d.size?presetW(d.size):1880;d.ratio='16:9';delete d.size}
@@ -652,7 +653,8 @@ function clampItem(it){var W=R.w/1000,D=R.d/1000,H=R.h/1000,sz=it._size||{x:0,y:
 function placeItem(it){var g=it._mesh;
   if(it.mount==='wall'){wallG[it.wall].add(g);g.position.set(it.u,it.v,0);g.rotation.y=0;g.rotation.z=(it.rot||0)*Math.PI/180}
   else{itemsG.add(g);g.position.set(it.x,it.mount==='ceiling'?R.h/1000:0,it.z);g.rotation.y=it.rot*Math.PI/180}}
-function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it);it._mesh.visible=!it.hidden}
+function itemVis(it){return !it.hidden&&(it.mount!=='ceiling'||showCeil)}
+function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it);it._mesh.visible=itemVis(it)}
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
 /* swap a placed built-in item to another variant, keeping its position, angle and scale */
 function applyVariant(it,i){it._obj=LIB[i].obj.clone();it.variant=LIB[i].vfile;it.name=LIB[i].name;if(LIB[i].baseHX!=null){it.baseHX=LIB[i].baseHX;it.baseHZ=LIB[i].baseHZ}else{delete it.baseHX;delete it.baseHZ}rebuildItem(it);commit()}
@@ -800,7 +802,7 @@ function wallHit(){var o=ray.ray.origin,d=ray.ray.direction,best=null,H=R.h/1000
   ['A','B','C','D'].forEach(function(k){if(!wallG[k].visible)return;var w=WD[k],dn=d.x*w.n[0]+d.z*w.n[1];if(Math.abs(dn)<1e-6)return;
     var t=((w.o[0]-o.x)*w.n[0]+(w.o[1]-o.z)*w.n[1])/dn;if(t<=0)return;var px=o.x+d.x*t,py=o.y+d.y*t,pz=o.z+d.z*t,u=(px-w.o[0])*w.u[0]+(pz-w.o[1])*w.u[1];
     if(u<-.3||u>w.L+.3||py<-.3||py>H+.3)return;if(!best||t<best.t)best={k:k,u:u,v:py,t:t}});return best}
-function pickItem(){var list=[];S.items.forEach(function(it){if(it._mesh&&it._mesh.parent&&it._mesh.parent.visible)list.push(it._mesh)});
+function pickItem(){var list=[];S.items.forEach(function(it){if(it._mesh&&it._mesh.visible&&it._mesh.parent&&it._mesh.parent.visible)list.push(it._mesh)});
   var h=ray.intersectObjects(list,true);if(!h.length)return null;var o=h[0].object;while(o&&o.userData.itemId==null)o=o.parent;return o?byId(o.userData.itemId):null}
 function snapC(v,half){if(!snapOn)return v;return Math.round((v+half)/.05)*.05-half}
 function dragY(it){return it.mount==='ceiling'?R.h/1000-it.drop/1000:0}
@@ -929,8 +931,8 @@ function renderLayers(){if($('layers').hidden)return;var groups={floor:[],wall:[
     html+='<div class="lyrgrp">'+MOUNT[m]+'</div>'+rows});
   $('layerlist').innerHTML=html||'<p class="note" style="margin:0">No objects yet</p>'}
 $('layerlist').addEventListener('click',function(e){
-  var eyc=e.target.closest('[data-eyecluster]');if(eyc){var cid=eyc.getAttribute('data-eyecluster'),ts=S.items.filter(function(x){return x.cluster===cid}),hide=!ts.every(function(x){return x.hidden});ts.forEach(function(t){t.hidden=hide;if(t._mesh)t._mesh.visible=!hide});renderLayers();commit();return}
-  var ey=e.target.closest('.leye');if(ey&&ey.dataset.eye){var it=byId(+ey.dataset.eye);if(it){it.hidden=!it.hidden;if(it._mesh)it._mesh.visible=!it.hidden;renderLayers();commit()}return}
+  var eyc=e.target.closest('[data-eyecluster]');if(eyc){var cid=eyc.getAttribute('data-eyecluster'),ts=S.items.filter(function(x){return x.cluster===cid}),hide=!ts.every(function(x){return x.hidden});ts.forEach(function(t){t.hidden=hide;if(t._mesh)t._mesh.visible=itemVis(t)});renderLayers();commit();return}
+  var ey=e.target.closest('.leye');if(ey&&ey.dataset.eye){var it=byId(+ey.dataset.eye);if(it){it.hidden=!it.hidden;if(it._mesh)it._mesh.visible=itemVis(it);renderLayers();commit()}return}
   var cb=e.target.closest('[data-cluster]');if(cb){setSel(clusterIds(cb.getAttribute('data-cluster')));renderLayers();return}
   var b=e.target.closest('.lsel');if(b&&b.dataset.id){setSel([+b.dataset.id]);renderLayers()}});
 /* ---------- acoustics: Sabine RT60, untreated vs treated ---------- */
@@ -1058,6 +1060,7 @@ $('v3d').addEventListener('click',cam3d);
 $('vtop').addEventListener('click',function(){var m=Math.max(R.w,R.d)/1000;controls.target.set(0,0,0);camera.position.set(0,m*1.75+2,.01);controls.update()});
 $('snap').addEventListener('click',function(){snapOn=!snapOn;this.setAttribute('aria-pressed',snapOn)});
 $('dim').addEventListener('click',function(){showDim=!showDim;this.setAttribute('aria-pressed',showDim);['A','B','C','D'].forEach(function(k){if(labelG[k])labelG[k].children.forEach(function(c){if(c.isSprite)c.visible=showDim})})});
+$('ceil').addEventListener('click',function(){showCeil=!showCeil;this.textContent=showCeil?'Hide ceiling':'Show ceiling';this.setAttribute('aria-pressed',showCeil);S.items.forEach(function(it){if(it._mesh&&it.mount==='ceiling')it._mesh.visible=itemVis(it)});if(!$('layers').hidden)renderLayers()});
 $('multi').addEventListener('click',function(){multiMode=!multiMode;this.setAttribute('aria-pressed',multiMode)});
 $('help').addEventListener('click',function(){var hn=$('hint');hn.hidden=!hn.hidden;this.setAttribute('aria-expanded',!hn.hidden)});
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
@@ -1074,7 +1077,7 @@ window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObse
 function frame(){requestAnimationFrame(frame);controls.update();
   if(camera.position.y<0.12){camera.position.y=0.12;camera.lookAt(controls.target)}var cp=camera.position;
   ['A','B','C','D'].forEach(function(k){var w=WD[k];wallG[k].visible=((cp.x-w.o[0])*w.n[0]+(cp.z-w.o[1])*w.n[1])>0});
-  outlines.forEach(function(o){if(o.cluster){var vis=o.tiles.some(function(t){return t._mesh&&t._mesh.parent&&t._mesh.parent.visible&&t._mesh.visible!==false});o.h.visible=vis;if(vis){o.box.makeEmpty();o.tiles.forEach(function(t){if(t._mesh)o.box.expandByObject(t._mesh)});o.h.box.copy(o.box)}}else{o.h.visible=!!(o.it._mesh&&o.it._mesh.parent&&o.it._mesh.parent.visible);o.h.update()}});
+  outlines.forEach(function(o){if(o.cluster){var vis=o.tiles.some(function(t){return t._mesh&&t._mesh.parent&&t._mesh.parent.visible&&t._mesh.visible!==false});o.h.visible=vis;if(vis){o.box.makeEmpty();o.tiles.forEach(function(t){if(t._mesh)o.box.expandByObject(t._mesh)});o.h.box.copy(o.box)}}else{o.h.visible=!!(o.it._mesh&&o.it._mesh.visible&&o.it._mesh.parent&&o.it._mesh.parent.visible);o.h.update()}});
   var it=sel();if(it&&ringG.visible){ringG.position.set(it.x,.02,it.z);ringG.rotation.y=it.rot*Math.PI/180}
   renderer.render(scene,camera)}
 
