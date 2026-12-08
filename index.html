@@ -412,7 +412,19 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
 #scrub-knob:active{cursor:grabbing}
 #scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-@media (max-width:820px){.side{width:84%}#catpanel{width:calc(100% - 24px)}#layers{display:none!important}#scrub{width:calc(100% - 24px)}}
+#catpanel{width:560px}
+#layers{left:584px}
+#catpanel .cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#catpanel .cat button{padding:0;gap:0;overflow:hidden}
+#catpanel .cat .thumb{width:100%;height:auto;aspect-ratio:1}
+#catpanel .cat .thumb img{width:100%;height:100%;object-fit:cover}
+#catpanel .cat .thumb svg{width:46px;height:46px}
+#catpanel .cat b{padding:8px 8px 10px;font-size:13px}
+.vsizes{display:flex;gap:6px;margin-bottom:10px}
+.vsz{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:8px;padding:7px 6px;cursor:pointer;font-weight:600;font-size:13px}
+.vsz[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (max-width:980px){#catpanel{width:min(400px,calc(100% - 24px))}#catpanel .cat{grid-template-columns:repeat(2,1fr)}#layers{display:none!important}}
+@media (max-width:820px){.side{width:84%}#catpanel{width:calc(100% - 24px)}#scrub{width:calc(100% - 24px)}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -540,10 +552,10 @@ function placeItem(it){var g=it._mesh;
 function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it)}
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
 /* swap a placed built-in item to another variant, keeping its position, angle and scale */
+function applyVariant(it,i){it._obj=LIB[i].obj.clone();it.variant=LIB[i].vfile;it.name=LIB[i].name;if(LIB[i].baseHX!=null){it.baseHX=LIB[i].baseHX;it.baseHZ=LIB[i].baseHZ}else{delete it.baseHX;delete it.baseHZ}rebuildItem(it);commit()}
+function swapVariantTo(it,file){if(!it.lib)return;loadBuilt(it.lib,file).then(function(i){if(sel()!==it)return;applyVariant(it,i)},function(){msg('This size loads on the deployed site. It is not bundled into this preview.')})}
 function swapVariant(it){var c=it.lib?catEntry(it.lib):null;if(!c||!c.variants||c.variants.length<2)return;
-  var cur=variantOf(c,it.variant),idx=c.variants.indexOf(cur),nv=c.variants[(idx+1)%c.variants.length];
-  loadBuilt(it.lib,nv.file).then(function(i){if(sel()!==it)return;it._obj=LIB[i].obj.clone();it.variant=nv.file;it.name=LIB[i].name;rebuildItem(it);commit()},
-    function(){msg('This posture loads on the deployed site. It is not bundled into this preview.')})}
+  var cur=variantOf(c,it.variant),idx=c.variants.indexOf(cur),nv=c.variants[(idx+1)%c.variants.length];swapVariantTo(it,nv.file)}
 function detach(list){list.forEach(function(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh)})}
 function byId(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
 function data(it){var o={};for(var k in it)if(k[0]!=='_')o[k]=it[k];o._obj=it._obj;return o}
@@ -611,8 +623,8 @@ function vals(it){var o={scale:it.scale};if(it.mount==='wall'){o.u=Math.round(it
   o.x=Math.round(it.x*1000+R.w/2);o.z=Math.round(it.z*1000+R.d/2);o.rot=Math.round(it.rot*10)/10;if(it.mount==='ceiling')o.drop=Math.round(it.drop);return o}
 function renderInspector(){var list=selItems();if(!list.length){insp.hidden=true;return}insp.hidden=false;var h;
   if(list.length>1){h='<div class="ih"><strong>'+list.length+' items selected</strong><span class="tag">Group</span></div>'}
-  else{var it=list[0],v=vals(it),vc=it.lib?catEntry(it.lib):null,hasV=vc&&vc.variants&&vc.variants.length>1,nvl=hasV?vc.variants[(vc.variants.indexOf(variantOf(vc,it.variant))+1)%vc.variants.length].label:'';
-    h='<div class="ih"><strong>'+esc((vc?vc.name:it.name))+'</strong>'+(hasV?'<button class="vswap" data-a="vswap" title="Switch to '+esc(nvl)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'+esc(nvl)+'</button>':'<span class="tag">'+MOUNT[it.mount]+'</span>')+'</div><div class="grid2">';
+  else{var it=list[0],v=vals(it),vc=it.lib?catEntry(it.lib):null,nv=vc&&vc.variants?vc.variants.length:0,hasV=nv===2,hasSizes=nv>2,nvl=hasV?vc.variants[(vc.variants.indexOf(variantOf(vc,it.variant))+1)%vc.variants.length].label:'';
+    h='<div class="ih"><strong>'+esc((vc?vc.name:it.name))+'</strong>'+(hasV?'<button class="vswap" data-a="vswap" title="Switch to '+esc(nvl)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'+esc(nvl)+'</button>':'<span class="tag">'+MOUNT[it.mount]+'</span>')+'</div>'+(hasSizes?'<div class="vsizes" role="group" aria-label="Size">'+vc.variants.map(function(vr){return '<button class="vsz" data-vfile="'+esc(vr.file)+'" aria-pressed="'+(variantOf(vc,it.variant).file===vr.file)+'">'+esc(vr.label)+'</button>'}).join('')+'</div>':'')+'<div class="grid2">';
     if(it.mount==='wall')h+='<label class="f" for="i-wall">On wall<select id="i-wall" data-f="wall">'+['A','B','C','D'].map(function(k){return '<option'+(k===it.wall?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>'+num('u','Centre from left corner',v.u)+num('v','Centre height',v.v)+num('rot','Angle, degrees',v.rot,5);
     else{h+=num('x','Centre from wall D',v.x)+num('z','Centre from wall A',v.z)+num('rot','Angle, degrees',v.rot,5);if(it.mount==='ceiling')h+=num('drop','Drop below ceiling',v.drop)}
     h+=num('scale','Scale factor',v.scale,.01)+'</div>'}
@@ -625,6 +637,7 @@ insp.addEventListener('change',function(e){var f=e.target.dataset.f,it=sel();if(
   clampItem(it);placeItem(it);syncInspector();commit()});
 function removeSel(){var list=selItems();if(!list.length)return;detach(list);list.forEach(function(it){S.items.splice(S.items.indexOf(it),1)});setSel([]);commit()}
 insp.addEventListener('click',function(e){var b=e.target.closest('button'),list=selItems();if(!b||!list.length)return;var a=b.dataset.a,it=list[0];
+  if(b.dataset.vfile){swapVariantTo(it,b.dataset.vfile);return}
   if(a==='vswap'){swapVariant(it);return}
   if(a==='l'||a==='r'){it.rot+=a==='r'?15:-15;clampItem(it);placeItem(it);syncInspector();commit()}
   else if(a==='del')removeSel();

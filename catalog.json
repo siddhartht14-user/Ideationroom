@@ -20,83 +20,40 @@
     "name": "BuzziCube 3D Solo",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziCube 3D Solo.glb"
+    "file": "BuzziCube 3D Solo.glb",
+    "icon": "icons/buzzicube-3d-solo.jpg"
   },
   {
     "key": "collab-screen-wb",
     "name": "Collaborate Screen + Whiteboard",
     "category": "furniture",
     "mount": "floor",
-    "file": "Collaborate screen with whiteboard.glb"
+    "file": "Collaborate screen with whiteboard.glb",
+    "icon": "icons/collab-screen-wb.jpg"
   },
   {
     "key": "collab-wb-cart",
     "name": "Collaborate Whiteboard Cart",
     "category": "furniture",
     "mount": "floor",
-    "file": "Collaborate whiteboard cart.glb"
+    "file": "Collaborate whiteboard cart.glb",
+    "icon": "icons/collab-wb-cart.jpg"
   },
   {
     "key": "poppy-tablet",
     "name": "Poppy Tablet",
     "category": "furniture",
     "mount": "floor",
-    "file": "Poppy Tablet.glb"
-  },
-  {
-    "key": "planter-45-small",
-    "name": "BuzziPlanter 45 Small",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 45 Small.glb",
-    "footprint": "base"
-  },
-  {
-    "key": "planter-45-medium",
-    "name": "BuzziPlanter 45 Medium",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 45 Medium.glb",
-    "footprint": "base"
-  },
-  {
-    "key": "planter-45-large",
-    "name": "BuzziPlanter 45 Large",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 45 Large.glb",
-    "footprint": "base"
-  },
-  {
-    "key": "planter-45-long-sm",
-    "name": "BuzziPlanter 45 Long Small",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 45 long small.glb",
-    "footprint": "base"
-  },
-  {
-    "key": "planter-45-long-md",
-    "name": "BuzziPlanter 45 Long Medium",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 45 Long medium.glb",
-    "footprint": "base"
-  },
-  {
-    "key": "planter-80-small",
-    "name": "BuzziPlanter 80 Small",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "BuzziPlanter 80 Small.glb",
-    "footprint": "base"
+    "file": "Poppy Tablet.glb",
+    "icon": "icons/poppy-tablet.jpg"
   },
   {
     "key": "buzzitotem",
     "name": "BuzziTotem",
     "category": "acoustics",
     "mount": "floor",
-    "file": "BuzziTotem.glb"
+    "file": "BuzziTotem.glb",
+    "icon": "icons/buzzitotem.jpg"
   },
   {
     "key": "pleat-ripple-1500",
@@ -117,20 +74,72 @@
     "name": "BuzziBlox Hexa",
     "category": "acoustics",
     "mount": "wall",
-    "file": "BuzziBlox Hexa.glb"
+    "file": "BuzziBlox Hexa.glb",
+    "icon": "icons/buzziblox-hexa.jpg"
   },
   {
     "key": "buzziblox-rectangle",
     "name": "BuzziBlox Rectangle",
     "category": "acoustics",
     "mount": "wall",
-    "file": "BuzziBlox Rectangle.glb"
+    "file": "BuzziBlox Rectangle.glb",
+    "icon": "icons/buzziblox-rectangle.jpg"
   },
   {
     "key": "buzziblox-square",
     "name": "BuzziBlox Square",
     "category": "acoustics",
     "mount": "wall",
-    "file": "BuzzBlox Square.glb"
+    "file": "BuzzBlox Square.glb",
+    "icon": "icons/buzziblox-square.jpg"
+  },
+  {
+    "key": "planter-45",
+    "name": "BuzziPlanter 45",
+    "category": "furniture",
+    "mount": "floor",
+    "footprint": "base",
+    "icon": "icons/planter-45.jpg",
+    "variants": [
+      {
+        "label": "Small",
+        "file": "BuzziPlanter 45 Small.glb"
+      },
+      {
+        "label": "Medium",
+        "file": "BuzziPlanter 45 Medium.glb"
+      },
+      {
+        "label": "Large",
+        "file": "BuzziPlanter 45 Large.glb"
+      }
+    ]
+  },
+  {
+    "key": "planter-45-long",
+    "name": "BuzziPlanter 45 Long",
+    "category": "furniture",
+    "mount": "floor",
+    "footprint": "base",
+    "icon": "icons/planter-45-long.jpg",
+    "variants": [
+      {
+        "label": "Small",
+        "file": "BuzziPlanter 45 long small.glb"
+      },
+      {
+        "label": "Medium",
+        "file": "BuzziPlanter 45 Long medium.glb"
+      }
+    ]
+  },
+  {
+    "key": "planter-80",
+    "name": "BuzziPlanter 80",
+    "category": "furniture",
+    "mount": "floor",
+    "footprint": "base",
+    "icon": "icons/planter-80.jpg",
+    "file": "BuzziPlanter 80 Small.glb"
   }
 ]
