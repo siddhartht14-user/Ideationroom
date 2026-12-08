@@ -581,10 +581,11 @@ function persist(){if(restoring||!curProj)return;dirty=true;setSave('Saving…')
 function snapThumb(){try{if(S.cur!==0)return null;var src=renderer.domElement,sw=src.width,sh=src.height;if(sw<80||sh<60)return null;
     var W=R.w/1000,D=R.d/1000,H=R.h/1000,m=Math.max(W,D),c=new THREE.PerspectiveCamera(42,sw/sh,.1,200);c.position.set(m*.75,H*1.9+m*.35,m*1.25);c.lookAt(0,H*.35,0);
     var vis=outlines.map(function(o){return o.h.visible});outlines.forEach(function(o){o.h.visible=false});var rv=ringG.visible;ringG.visible=false;
+    var dv=[];for(var dk in overlapDots){dv.push(overlapDots[dk]);overlapDots[dk].visible=false}
     ['A','B','C','D'].forEach(function(k){var w=WD[k];wallG[k].visible=((c.position.x-w.o[0])*w.n[0]+(c.position.z-w.o[1])*w.n[1])>0});
     renderer.render(scene,c);var cv=document.createElement('canvas');cv.width=320;cv.height=200;var tw=Math.min(sw,sh*1.6),th=tw/1.6;
     cv.getContext('2d').drawImage(src,(sw-tw)/2,(sh-th)/2,tw,th,0,0,320,200);
-    ringG.visible=rv;outlines.forEach(function(o,i){o.h.visible=vis[i]});return cv.toDataURL('image/jpeg',.72)}catch(e){return null}}
+    ringG.visible=rv;outlines.forEach(function(o,i){o.h.visible=vis[i]});dv.forEach(function(s){s.visible=true});return cv.toDataURL('image/jpeg',.72)}catch(e){return null}}
 function flush(){clearTimeout(saveT);if(!dirty||!curProj)return Promise.resolve();dirty=false;var body={id:curProj.id,data:serial()},t=snapThumb();if(t){body.thumb=t;curProj.hasThumb=true}
   return api('save',body).then(function(){if(!dirty)setSave('Saved')},function(e){dirty=true;setSave('Not saved');msg(e.message);if(e.status===401)screen('auth')})}
 load(null);
@@ -707,13 +708,23 @@ function snap(){return{room:JSON.parse(JSON.stringify(R)),cur:S.cur,apps:S.apps.
 function restore(s){S.apps.forEach(function(a){detach(a.items)});R=S.room=JSON.parse(JSON.stringify(s.room));
   S.apps=s.apps.map(function(a){return{name:a.name,items:a.items.map(data)}});S.cur=s.cur;S.items=S.apps[S.cur].items;
   selIds=[];dispAlarm=false;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();persist();updUndo()}
-function commit(){hist.push(snap());if(hist.length>100)hist.shift();redoS=[];persist();updUndo();if(section==='acoustics'&&!$('acpanel').hidden)renderAcoustics()}
+function commit(){hist.push(snap());if(hist.length>100)hist.shift();redoS=[];persist();updUndo();if(section==='acoustics'&&!$('acpanel').hidden)renderAcoustics();markOverlaps()}
 function undo(){if(hist.length<2)return;redoS.push(hist.pop());restore(hist[hist.length-1])}
 function redo(){if(!redoS.length)return;var s=redoS.pop();hist.push(s);restore(s)}
 function updUndo(){$('undo').disabled=hist.length<2;$('redo').disabled=!redoS.length}
 
 /* ---------- selection, ring ---------- */
 var accent=new THREE.Color('#0b6e6e'),outlines=[];
+/* ---------- overlap warning: a red dot on any furniture that overlaps another item in this setting ---------- */
+var overlapDots={},_dotTex=null;
+function dotTex(){if(_dotTex)return _dotTex;var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d');x.beginPath();x.arc(32,32,24,0,7);x.fillStyle='#e23434';x.fill();x.lineWidth=7;x.strokeStyle='#fff';x.stroke();_dotTex=new THREE.CanvasTexture(c);return _dotTex}
+function clearDots(){for(var id in overlapDots){var s=overlapDots[id];if(s.parent)s.parent.remove(s);delete overlapDots[id]}}
+function markOverlaps(){clearDots();if(!S||!S.items)return;var items=S.items.filter(function(it){return it._mesh&&!it._ghost&&it._mesh.visible});var over={};
+  for(var i=0;i<items.length;i++)for(var j=i+1;j<items.length;j++){var a=items[i],b=items[j];if(a.mount!==b.mount)continue;if(a.cluster&&a.cluster===b.cluster)continue;var hit;
+    if(a.mount==='wall'){if(a.wall!==b.wall)continue;var sa=a._size||{x:0,y:0},sb=b._size||{x:0,y:0};hit=Math.abs((a.u||0)-(b.u||0))<(sa.x+sb.x)/2-0.03&&Math.abs((a.v||0)-(b.v||0))<(sa.y+sb.y)/2-0.03}
+    else{var ha=half(a),hb=half(b);hit=Math.abs((a.x||0)-(b.x||0))<ha.x+hb.x-0.04&&Math.abs((a.z||0)-(b.z||0))<ha.z+hb.z-0.04}
+    if(hit){over[a.id]=a;over[b.id]=b}}
+  var wp=new THREE.Vector3();for(var k in over){var it=over[k];if(!it._mesh)continue;it._mesh.getWorldPosition(wp);var top=it._size?it._size.y:0.5;var s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex(),depthTest:false}));s.renderOrder=31;s.scale.set(.16,.16,1);s.position.set(wp.x,(it.mount==='ceiling'?wp.y+0.14:wp.y+top+0.14),wp.z);scene.add(s);overlapDots[it.id]=s}}
 var ringG=new THREE.Group(),ringPick=null,ringHandle=null;ringG.visible=false;scene.add(ringG);
 function rmat(){return new THREE.MeshBasicMaterial({color:accent,depthTest:false,transparent:true})}
 function selItems(){return selIds.map(byId).filter(Boolean)}
@@ -1021,7 +1032,7 @@ function closePop(){pop.hidden=true;popMode=null}
 function openPop(mode){popMode=mode;pop.hidden=false;$('app-pop-t').textContent=mode==='add'?'New application':'Edit application';
   $('app-name').value=mode==='add'?'Application '+(S.apps.length+1):S.apps[S.cur].name;$('app-copy-row').hidden=mode!=='add';$('app-copy').checked=true;
   $('app-del').hidden=mode==='add'||S.apps.length<2;$('app-ok').textContent=mode==='add'?'Add':'Save';$('app-name').focus();$('app-name').select()}
-function goApp(i,quiet){if(!scrubbing)clearSeg();detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet){renderApps();renderScrub()}if(!$('layers').hidden)renderLayers()}
+function goApp(i,quiet){if(!scrubbing)clearSeg();detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet){renderApps();renderScrub()}if(!$('layers').hidden)renderLayers();if(!scrubbing)markOverlaps()}
 function unpark(){if(scrubSeg&&!scrubbing){clearSeg();S.items.forEach(function(it){if(it._mesh)placeItem(it)})}}
 function askAllApps(it){if(S.apps.length<2)return;
   modal('<h2>Show in all settings?</h2><p class="note" style="margin:0">Add this '+esc(it.name||'object')+' to every application, or keep it only in this one?</p><div class="acts"><button class="btn pri" id="aa-yes">All settings</button><button class="btn" data-x="1">Only this one</button></div>');
@@ -1189,7 +1200,7 @@ $('plist').addEventListener('click',function(e){var b=e.target.closest('button')
 function openProject(id){return api('open',{id:id}).then(function(j){curProj=j.project;var g=++gen;S.apps.forEach(function(a){detach(a.items)});
   load(j.project.data);selIds=[];dispAlarm=false;dirty=false;restoring=true;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();setSection('room');
   screen('plan');$('pname').textContent=j.project.name+(j.project.mine?'':' · shared by '+j.project.ownerName);setSave('Saved');cam3d();scrubT=S.cur;renderScrub();
-  catalogReady.then(function(){return restoreSaved(g)}).then(function(){if(g!==gen)return;restoring=false;hist=[snap()];redoS=[];updUndo()})})}
+  catalogReady.then(function(){return restoreSaved(g)}).then(function(){if(g!==gen)return;restoring=false;hist=[snap()];redoS=[];updUndo();markOverlaps()})})}
 $('go-home').addEventListener('click',function(){clearSeg();scrubbing=false;if(curProj&&!curProj.hasThumb&&S.cur===0)dirty=true;flush().then(goHome)});
 window.addEventListener('pagehide',function(){if(dirty&&curProj)try{fetch('/api?a=save',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:curProj.id,data:serial()})})}catch(e){}});
 api('me').then(function(j){if(j.user){me=j.user;goHome()}else screen('auth')},function(e){screen('auth');showErr('au-err',e.message)});
