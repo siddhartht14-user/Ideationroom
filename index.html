@@ -763,7 +763,7 @@ insp.addEventListener('click',function(e){var b=e.target.closest('button'),list=
   if(b.dataset.vfile){swapVariantTo(it,b.dataset.vfile);return}
   if(a==='vswap'){swapVariant(it);return}
   if(a==='tent-edit'){openTentCfgEdit(it.cluster);return}
-  if(a==='tent-del'){removeSel();return}
+  if(a==='tent-del'){removeClusterAll(it.cluster);return}
   if(a==='l'||a==='r'){it.rot+=a==='r'?15:-15;clampItem(it);placeItem(it);syncInspector();commit()}
   else if(a==='del')removeSel();
   else if(a==='dup'){var ids=list.map(function(s){var o=copyOf(s);if(o.mount==='wall')o.u+=.3;else{o.x+=.4;o.z+=.4}S.items.push(o);show(o);return o.id});setSel(ids);commit()}});
@@ -780,6 +780,8 @@ function openTentCfgEdit(cid){var tiles=S.items.filter(function(x){return x.clus
     tentEditCid=cid;tentEditTiles=tiles;tiles.forEach(function(t){if(t._mesh)t._mesh.visible=false});
     fillGap($('tent-gl'),t0.cgl||0);fillGap($('tent-gs'),t0.cgs||0);$('tent-drop').value=t0.cdrop||0;$('tent-title').textContent='Change BuzziTent cluster';$('tentcfg').hidden=false;buildTentPreview()},
     function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
+/* remove a BuzziTent cluster from every application at once */
+function removeClusterAll(cid){S.apps.forEach(function(app){for(var i=app.items.length-1;i>=0;i--){var t=app.items[i];if(t.cluster===cid){if(t._mesh&&t._mesh.parent)t._mesh.parent.remove(t._mesh);app.items.splice(i,1)}}});setSel([]);renderScrub();if(!$('layers').hidden)renderLayers();commit()}
 function askAllAppsCluster(cid){if(S.apps.length<2)return;var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;
   modal('<h2>Show in all settings?</h2><p class="note" style="margin:0">Add this BuzziTent cluster to every application, or keep it only in this one?</p><div class="acts"><button class="btn pri" id="aa-yes">All settings</button><button class="btn" data-x="1">Only this one</button></div>');
   $('aa-yes').addEventListener('click',function(){S.apps.forEach(function(a){if(a===S.apps[S.cur])return;tiles.forEach(function(t){a.items.push(copyOf(t))})});closeModal();renderScrub();commit()})}
@@ -798,10 +800,17 @@ $('tent-gl').addEventListener('change',buildTentPreview);$('tent-gs').addEventLi
 $('tent-drop').addEventListener('input',buildTentPreview);
 function closeTent(){if(tentEditTiles)tentEditTiles.forEach(function(t){if(t._mesh)t._mesh.visible=!t.hidden});tentEditCid=null;tentEditTiles=null;clearTentPreview();$('tentcfg').hidden=true}
 $('tent-cancel').addEventListener('click',closeTent);$('tent-close').addEventListener('click',closeTent);
-$('tent-place').addEventListener('click',function(){var d=tentDims(),cid='t'+nextMid,fresh=!tentEditCid;
-  if(tentEditTiles){detach(tentEditTiles);tentEditTiles.forEach(function(t){var ix=S.items.indexOf(t);if(ix>=0)S.items.splice(ix,1)})}
-  tentPreview.forEach(function(it){it.id=nextId++;it.mid=nextMid++;delete it._preview;it.cluster=cid;it.cgl=d.gl;it.cgs=d.gs;it.cdrop=d.drop;S.items.push(it)});
-  tentPreview=[];tentEditCid=null;tentEditTiles=null;$('tentcfg').hidden=true;if(!$('layers').hidden)renderLayers();renderScrub();commit();
+$('tent-place').addEventListener('click',function(){var d=tentDims(),cid='t'+nextMid,fresh=!tentEditCid,editCid=tentEditCid;
+  var newTiles=tentPreview;tentPreview=[];
+  newTiles.forEach(function(it){it.id=nextId++;it.mid=nextMid++;delete it._preview;it.cluster=cid;it.cgl=d.gl;it.cgs=d.gs;it.cdrop=d.drop});
+  if(editCid){
+    /* editing a cluster rebuilds it in EVERY application, so the tile count (and acoustics) stay identical across settings */
+    S.apps.forEach(function(app){
+      for(var i=app.items.length-1;i>=0;i--){var t=app.items[i];if(t.cluster===editCid){if(t._mesh&&t._mesh.parent)t._mesh.parent.remove(t._mesh);app.items.splice(i,1)}}
+      if(app===S.apps[S.cur])newTiles.forEach(function(t){app.items.push(t)});
+      else newTiles.forEach(function(t){app.items.push(copyOf(t))})});
+  }else{newTiles.forEach(function(t){S.items.push(t)})}
+  tentEditCid=null;tentEditTiles=null;$('tentcfg').hidden=true;if(!$('layers').hidden)renderLayers();renderScrub();commit();
   if(fresh)askAllAppsCluster(cid)});
 
 /* ---------- pointer interaction ---------- */
