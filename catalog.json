@@ -1,0 +1,128 @@
+[
+  {
+    "key": "zody-ii-perch",
+    "name": "YP Echo Zody II (Perch)",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "YP Echo Zody II Perch Position.glb"
+  },
+  {
+    "key": "zody-ii",
+    "name": "YP Echo Zody II",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "YP Echo Zody II.glb"
+  },
+  {
+    "key": "buzzicube-3d-solo",
+    "name": "BuzziCube 3D Solo",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziCube 3D Solo.glb"
+  },
+  {
+    "key": "collab-screen-wb",
+    "name": "Collaborate Screen + Whiteboard",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "Collaborate screen with whiteboard.glb"
+  },
+  {
+    "key": "collab-wb-cart",
+    "name": "Collaborate Whiteboard Cart",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "Collaborate whiteboard cart.glb"
+  },
+  {
+    "key": "poppy-tablet",
+    "name": "Poppy Tablet",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "Poppy Tablet.glb"
+  },
+  {
+    "key": "planter-45-small",
+    "name": "BuzziPlanter 45 Small",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 45 Small.glb"
+  },
+  {
+    "key": "planter-45-medium",
+    "name": "BuzziPlanter 45 Medium",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 45 Medium.glb"
+  },
+  {
+    "key": "planter-45-large",
+    "name": "BuzziPlanter 45 Large",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 45 Large.glb"
+  },
+  {
+    "key": "planter-45-long-sm",
+    "name": "BuzziPlanter 45 Long Small",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 45 long small.glb"
+  },
+  {
+    "key": "planter-45-long-md",
+    "name": "BuzziPlanter 45 Long Medium",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 45 Long medium.glb"
+  },
+  {
+    "key": "planter-80-small",
+    "name": "BuzziPlanter 80 Small",
+    "category": "furniture",
+    "mount": "floor",
+    "file": "BuzziPlanter 80 Small.glb"
+  },
+  {
+    "key": "buzzitotem",
+    "name": "BuzziTotem",
+    "category": "acoustics",
+    "mount": "floor",
+    "file": "BuzziTotem.glb"
+  },
+  {
+    "key": "pleat-ripple-1500",
+    "name": "BuzziPleat Ripple 1500 D",
+    "category": "acoustics",
+    "mount": "ceiling",
+    "file": "BuzziPleat Ripple 1500 D.glb"
+  },
+  {
+    "key": "pleat-ripple-1m",
+    "name": "BuzziPleat Ripple 1M Dia",
+    "category": "acoustics",
+    "mount": "ceiling",
+    "file": "BuzziPleat Ripple 1M Dia.glb"
+  },
+  {
+    "key": "buzziblox-hexa",
+    "name": "BuzziBlox Hexa",
+    "category": "acoustics",
+    "mount": "wall",
+    "file": "BuzziBlox Hexa.glb"
+  },
+  {
+    "key": "buzziblox-rectangle",
+    "name": "BuzziBlox Rectangle",
+    "category": "acoustics",
+    "mount": "wall",
+    "file": "BuzziBlox Rectangle.glb"
+  },
+  {
+    "key": "buzziblox-square",
+    "name": "BuzziBlox Square",
+    "category": "acoustics",
+    "mount": "wall",
+    "file": "BuzzBlox Square.glb"
+  }
+]

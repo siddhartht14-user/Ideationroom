@@ -1,0 +1,10 @@
+{
+  "name": "ideation-room-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
