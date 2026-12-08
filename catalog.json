@@ -54,21 +54,45 @@
     "category": "acoustics",
     "mount": "floor",
     "file": "BuzziTotem.glb",
-    "icon": "icons/buzzitotem.jpg"
+    "icon": "icons/buzzitotem.jpg",
+    "absorption": [
+      0.4,
+      0.9,
+      1.6,
+      2.0,
+      2.1,
+      2.0
+    ]
   },
   {
     "key": "pleat-ripple-1500",
     "name": "BuzziPleat Ripple 1500 D",
     "category": "acoustics",
     "mount": "ceiling",
-    "file": "BuzziPleat Ripple 1500 D.glb"
+    "file": "BuzziPleat Ripple 1500 D.glb",
+    "absorption": [
+      0.7,
+      1.4,
+      2.3,
+      2.7,
+      2.7,
+      2.5
+    ]
   },
   {
     "key": "pleat-ripple-1m",
     "name": "BuzziPleat Ripple 1M Dia",
     "category": "acoustics",
     "mount": "ceiling",
-    "file": "BuzziPleat Ripple 1M Dia.glb"
+    "file": "BuzziPleat Ripple 1M Dia.glb",
+    "absorption": [
+      0.5,
+      1.0,
+      1.7,
+      2.0,
+      2.0,
+      1.9
+    ]
   },
   {
     "key": "buzziblox-hexa",
@@ -76,7 +100,15 @@
     "category": "acoustics",
     "mount": "wall",
     "file": "BuzziBlox Hexa.glb",
-    "icon": "icons/buzziblox-hexa.jpg"
+    "icon": "icons/buzziblox-hexa.jpg",
+    "absorption": [
+      0.05,
+      0.15,
+      0.35,
+      0.55,
+      0.65,
+      0.7
+    ]
   },
   {
     "key": "buzziblox-rectangle",
@@ -84,7 +116,15 @@
     "category": "acoustics",
     "mount": "wall",
     "file": "BuzziBlox Rectangle.glb",
-    "icon": "icons/buzziblox-rectangle.jpg"
+    "icon": "icons/buzziblox-rectangle.jpg",
+    "absorption": [
+      0.06,
+      0.18,
+      0.42,
+      0.66,
+      0.78,
+      0.84
+    ]
   },
   {
     "key": "buzziblox-square",
@@ -92,7 +132,15 @@
     "category": "acoustics",
     "mount": "wall",
     "file": "BuzzBlox Square.glb",
-    "icon": "icons/buzziblox-square.jpg"
+    "icon": "icons/buzziblox-square.jpg",
+    "absorption": [
+      0.05,
+      0.15,
+      0.35,
+      0.55,
+      0.65,
+      0.7
+    ]
   },
   {
     "key": "planter-45",
@@ -151,6 +199,14 @@
     "icon": "icons/buzzitent.jpg",
     "file": "BuzziTent.glb",
     "cluster": true,
-    "tileLong": 1400
+    "tileLong": 1400,
+    "absorption": [
+      0.8,
+      1.8,
+      3.0,
+      3.6,
+      3.6,
+      3.4
+    ]
   }
 ]

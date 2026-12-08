@@ -289,6 +289,10 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
   <div class="caphead"><strong>Layers</strong><button class="capx" id="layers-close" title="Close" aria-label="Close">&times;</button></div>
   <div class="pane" id="layerlist"></div>
 </aside>
+<aside id="acpanel" hidden>
+  <div class="caphead"><strong>Room acoustics</strong></div>
+  <div class="pane" id="acbody"></div>
+</aside>
 
 <style>
 .stage{position:relative;min-width:0;min-height:0;background:var(--scene)}
@@ -422,18 +426,38 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
 #scrub-knob:active{cursor:grabbing}
 #scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-#catpanel{width:560px}
-#layers{left:584px}
+#catpanel,#acpanel{width:448px}
+#acpanel{position:absolute;left:12px;top:60px;bottom:16px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#acpanel[hidden]{display:none}
+#layers{left:472px}
 #catpanel .cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #catpanel .cat button{padding:0;gap:0;overflow:hidden}
 #catpanel .cat .thumb{width:100%;height:auto;aspect-ratio:1}
 #catpanel .cat .thumb img{width:100%;height:100%;object-fit:cover}
 #catpanel .cat .thumb svg{width:46px;height:46px}
 #catpanel .cat b{padding:8px 8px 10px;font-size:13px}
+#acbody{display:flex;flex-direction:column;gap:14px}
+.actot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actot .card{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:10px;padding:10px 12px}
+.actot .card small{color:var(--muted);font-size:12px;display:block}
+.actot .card b{font:700 26px var(--display);display:block;margin-top:2px}
+.actot .card .u{color:var(--danger)}
+.actot .card .t{color:var(--accent)}
+.acdelta{font-size:12px;color:var(--muted);margin-top:2px}
+.acbands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acband{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:8px;padding:7px 8px;text-align:center}
+.acband .hz{font-size:11px;color:var(--muted);font-weight:600}
+.acband .ut{color:var(--danger);font-weight:700;font-size:15px}
+.acband .tr{color:var(--accent);font-weight:700;font-size:15px}
+.acgraph{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:10px;padding:10px}
+.aclegend{display:flex;gap:14px;font-size:12px;margin-top:6px}
+.aclegend span{display:inline-flex;align-items:center;gap:5px}
+.aclegend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.acnote{font-size:11px;color:var(--muted);margin:0}
 .vsizes{display:flex;gap:6px;margin-bottom:10px}
 .vsz{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:8px;padding:7px 6px;cursor:pointer;font-weight:600;font-size:13px}
 .vsz[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-@media (max-width:980px){#catpanel{width:min(400px,calc(100% - 24px))}#catpanel .cat{grid-template-columns:repeat(2,1fr)}#layers{display:none!important}}
+@media (max-width:980px){#catpanel,#acpanel{width:min(360px,calc(100% - 24px))}#catpanel .cat{grid-template-columns:repeat(2,1fr)}#layers{display:none!important}}
 #tentcfg{position:absolute;right:12px;top:60px;width:270px;z-index:5;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
 #tentcfg[hidden]{display:none}
 #tentcfg .pane{padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -605,7 +629,7 @@ function snap(){return{room:JSON.parse(JSON.stringify(R)),cur:S.cur,apps:S.apps.
 function restore(s){S.apps.forEach(function(a){detach(a.items)});R=S.room=JSON.parse(JSON.stringify(s.room));
   S.apps=s.apps.map(function(a){return{name:a.name,items:a.items.map(data)}});S.cur=s.cur;S.items=S.apps[S.cur].items;
   selIds=[];dispAlarm=false;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();persist();updUndo()}
-function commit(){hist.push(snap());if(hist.length>100)hist.shift();redoS=[];persist();updUndo()}
+function commit(){hist.push(snap());if(hist.length>100)hist.shift();redoS=[];persist();updUndo();if(section==='acoustics'&&!$('acpanel').hidden)renderAcoustics()}
 function undo(){if(hist.length<2)return;redoS.push(hist.pop());restore(hist[hist.length-1])}
 function redo(){if(!redoS.length)return;var s=redoS.pop();hist.push(s);restore(s)}
 function updUndo(){$('undo').disabled=hist.length<2;$('redo').disabled=!redoS.length}
@@ -771,7 +795,7 @@ function thumb(obj){try{if(!tR){tR=new THREE.WebGLRenderer({antialias:true,alpha
     tC.position.set(c.x+r*2.1,c.y+r*1.6,c.z+r*2.9);tC.lookAt(c);tR.render(tS,tC);tS.remove(o);return tR.domElement.toDataURL('image/png')}catch(e){return''}}
 function acSVG(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 6v12M12 4v16M16 7v10M20 10v4"/></svg>'}
 function tile(attr,name,catg,img,opt,ac){return '<button '+attr+' title="'+esc(name)+(ac?' (acoustic)':'')+'">'+(ac?'<span class="acbadge">'+acSVG()+'Ac</span>':'')+(opt?'<span class="optbadge" aria-hidden="true">+</span>':'')+'<span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
-function renderCat(){var acOnly=section==='acoustics';function okc(c){return !acOnly||c==='acoustics'}
+function renderCat(){function okc(c){return true}
   var own=LIB.map(function(L,i){return(!L.key&&L.mount===curMount&&okc(L.cat))?tile('data-i="'+i+'"',L.name,L.cat,L.imgicon,false,L.cat==='acoustics'):''}).join('');
   $('cat').innerHTML=own||'<p class="note" style="margin:0">None yet</p>';
   var bl=CATALOG.filter(function(c){return c.mount===curMount&&okc(c.category)}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'',false,c.category==='acoustics')}).join('');
@@ -792,8 +816,12 @@ $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button')
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
 function setSection(n){section=n;document.body.setAttribute('data-sec',n);
   Array.prototype.forEach.call($('secs').children,function(b){b.setAttribute('aria-pressed',b.dataset.sec===n)});
-  var cat=n!=='room';$('catpanel').hidden=!cat;if(!cat){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
-  $('captitle').textContent=n==='acoustics'?'Acoustics':'Add objects';if(cat)renderCat()}
+  var addS=n==='add',acS=n==='acoustics';
+  $('catpanel').hidden=!addS;if(!addS){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
+  $('acpanel').hidden=!acS;closeTent&&closeTent();
+  $('captitle').textContent='Add objects';
+  if(addS)renderCat();
+  if(acS){renderAcoustics();cam3d()}}
 $('secs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setSection(b.dataset.sec)});
 $('layers-toggle').addEventListener('click',function(){var o=$('layers').hidden;$('layers').hidden=!o;this.setAttribute('aria-pressed',String(o));if(o)renderLayers()});
 $('layers-close').addEventListener('click',function(){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')});
@@ -802,6 +830,40 @@ function renderLayers(){if($('layers').hidden)return;var groups={floor:[],wall:[
     return '<button class="lyr" data-id="'+it.id+'" aria-current="'+(selIds.indexOf(it.id)>=0)+'"><span class="lname">'+esc(it.name||'Model')+'</span>'+(ac?'<span class="lac" title="Acoustic">'+acSVG()+'</span>':'')+'</button>'}).join('')});
   $('layerlist').innerHTML=html||'<p class="note" style="margin:0">No objects yet</p>'}
 $('layerlist').addEventListener('click',function(e){var b=e.target.closest('.lyr');if(b){setSel([+b.dataset.id]);renderLayers()}});
+/* ---------- acoustics: Sabine RT60, untreated vs treated ---------- */
+var AC_BANDS=[125,250,500,1000,2000,4000];
+var AC_MAT={hard:[0.02,0.02,0.03,0.04,0.05,0.05],facade:[0.18,0.08,0.05,0.03,0.02,0.02],glass:[0.10,0.06,0.04,0.03,0.02,0.02],
+ floor:[0.08,0.12,0.25,0.35,0.42,0.48],ceiling:[0.02,0.02,0.03,0.04,0.05,0.05],door:[0.14,0.10,0.08,0.08,0.08,0.08],display:[0.18,0.06,0.04,0.03,0.02,0.02]};
+function acAbsorb(){var W=R.w/1000,D=R.d/1000,H=R.h/1000,V=W*D*H,door=R.door,disp=R.display;
+  var dArea=(door.w/1000)*(door.h/1000),sArea=(disp.wall!=='none')?((disp.w/1000)*((disp.w/RATIO[disp.ratio])/1000)):0;
+  var unt=[0,0,0,0,0,0];function add(area,mat){if(area<=0)return;var a=AC_MAT[mat];for(var i=0;i<6;i++)unt[i]+=area*a[i]}
+  add(W*D,'floor');add(W*D,'ceiling');
+  ['A','B','C','D'].forEach(function(k){var L=(k==='A'||k==='C')?W:D,area=L*H;if(door.wall===k)area-=dArea;if(disp.wall===k)area-=sArea;
+    add(area,R.walls[k]==='facade'?'facade':(R.walls[k]==='glass'?'glass':'hard'))});
+  add(dArea,'door');add(sArea,'display');
+  var trt=unt.slice();S.items.forEach(function(it){var c=it.lib?catEntry(it.lib):null;if(c&&c.absorption&&c.absorption.length===6)for(var i=0;i<6;i++)trt[i]+=c.absorption[i]});
+  return{unt:unt,trt:trt,V:V}}
+function rt60(A,V){return A>0?0.161*V/A:0}
+function acMid(a){return(a[2]+a[3]+a[4])/3}
+function acGraph(ru,rt){var W=404,H=150,pl=30,pb=20,pt=8,pr=8,iw=W-pl-pr,ih=H-pt-pb,all=ru.concat(rt),mx=Math.max(1,Math.ceil(Math.max.apply(null,all)*2)/2);
+  function X(i){return pl+iw*i/5}function Y(v){return pt+ih*(1-v/mx)}
+  function pathd(a){return a.map(function(v,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' ')}
+  var grid='';for(var g=0;g<=mx+1e-6;g+=0.5){var y=Y(g);grid+='<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="currentColor" stroke-opacity=".12"/><text x="'+(pl-4)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="9" fill="currentColor" fill-opacity=".5">'+g.toFixed(1)+'</text>'}
+  var xl=AC_BANDS.map(function(hz,i){return '<text x="'+X(i).toFixed(1)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".55">'+(hz>=1000?hz/1000+'k':hz)+'</text>'}).join('');
+  function dots(a,col){return a.map(function(v,i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.6" fill="'+col+'"/>'}).join('')}
+  return '<div class="acgraph"><svg viewBox="0 0 '+W+' '+H+'" width="100%" style="color:var(--ink);display:block" role="img" aria-label="Frequency versus RT60">'+grid+xl+
+    '<path d="'+pathd(ru)+'" fill="none" stroke="var(--danger)" stroke-width="2.5"/><path d="'+pathd(rt)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+dots(ru,'var(--danger)')+dots(rt,'var(--accent)')+
+    '</svg><div class="aclegend"><span><i style="background:var(--danger)"></i>Untreated</span><span><i style="background:var(--accent)"></i>Treated</span></div></div>'}
+function renderAcoustics(){if($('acpanel').hidden)return;var r=acAbsorb(),V=r.V,ru=r.unt.map(function(a){return rt60(a,V)}),rt=r.trt.map(function(a){return rt60(a,V)}),tu=acMid(ru),tt=acMid(rt);
+  function f(x){return x.toFixed(2)}
+  var h='<div class="actot"><div class="card"><small>Untreated room</small><b class="u">'+f(tu)+'<span style="font-size:14px"> s</span></b></div>'+
+    '<div class="card"><small>With BuzziSpace</small><b class="t">'+f(tt)+'<span style="font-size:14px"> s</span></b><div class="acdelta">'+(tt<tu-0.005?('\u2193 '+f(tu-tt)+' s shorter'):'add acoustic products')+'</div></div></div>';
+  h+='<div><p class="acnote" style="margin:0 0 6px">RT60 by frequency (s) \u2014 untreated / treated</p><div class="acbands">'+
+    AC_BANDS.map(function(hz,i){return '<div class="acband"><div class="hz">'+(hz>=1000?hz/1000+'k':hz)+' Hz</div><div class="ut">'+f(ru[i])+'</div><div class="tr">'+f(rt[i])+'</div></div>'}).join('')+'</div></div>';
+  h+=acGraph(ru,rt);
+  h+='<p class="acnote">Sabine estimate from the room\'s surfaces and the BuzziSpace products placed. Absorption values are indicative \u2014 send datasheet figures to refine.</p>';
+  $('acbody').innerHTML=h}
+
 var msgT;function msg(t){var m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true},7000)}
 $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call(e.target.files),m=$('imp-mount').value;e.target.value='';fs.forEach(function(f){
   if(!/\.glb$/i.test(f.name)){msg(f.name+' is not a .glb file. In SketchUp use File, Export, 3D Model and choose glTF binary (.glb).');return}
