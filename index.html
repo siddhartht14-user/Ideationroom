@@ -1124,7 +1124,7 @@ function exportGLB(){
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(url);},3000);
     },function(err){restore();console.error(err);alert('Export failed — see the browser console for details.');},
-    {binary:true,onlyVisible:true,maxTextureSize:2048});
+    {binary:true,onlyVisible:true,embedImages:true});
   }catch(e){restore();console.error(e);alert('Export failed — see the browser console for details.');}
 }
 $('exportglb').addEventListener('click',exportGLB);
