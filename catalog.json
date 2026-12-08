@@ -356,7 +356,7 @@
     "category": "furniture",
     "mount": "floor",
     "icon": "icons/tate-soft.jpg",
-    "file": "Tate soft.glb"
+    "file": "Tate soft chair.glb"
   },
   {
     "key": "tate-soft-stool",
@@ -365,5 +365,21 @@
     "mount": "floor",
     "icon": "icons/tate-soft-stool.jpg",
     "file": "Tate soft stool.glb"
+  },
+  {
+    "key": "tate-colour-chair",
+    "name": "Tate Colour Chair",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/tate-colour-chair.jpg",
+    "file": "Tate colour chair.glb"
+  },
+  {
+    "key": "tate-colour-stool",
+    "name": "Tate Colour Stool",
+    "category": "furniture",
+    "mount": "floor",
+    "icon": "icons/tate-colour-stool.jpg",
+    "file": "Tate colour stool.glb"
   }
 ]
