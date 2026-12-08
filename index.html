@@ -371,6 +371,7 @@ body[data-sec="room"] .bar{left:352px}
     <button class="btn" id="clear">Remove all items</button>
     <button class="btn" id="reset">Reset room</button>
     <button class="btn" id="dots" aria-pressed="true" title="Show or hide overlap warnings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" style="fill:#e23434;stroke:none"/></svg>Red dots</button>
+    <button class="btn" id="exportglb" title="Download this room as a 3D .glb file for Vizcom, Blender, Unreal, etc.">Export GLB</button>
   </div>
   <form id="app-pop" hidden>
     <strong id="app-pop-t">New application</strong>
@@ -550,6 +551,7 @@ table.aft tbody tr+tr td{border-top:1px solid rgba(120,130,140,.14)}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/GLTFExporter.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1104,6 +1106,28 @@ $('dots').addEventListener('click',function(){showDots=!showDots;this.setAttribu
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
 $('clear').addEventListener('click',function(){if(!S.items.length)return;detach(S.items);S.items.length=0;setSel([]);commit()});
 $('reset').addEventListener('click',function(){R=S.room=defRoom();dispAlarm=false;syncRoomPanel();buildRoom();refreshSel();cam3d();commit()});
+function sanitizeName(s){return (String(s||'ideation-room').replace(/[^\w \-]+/g,'').trim()||'ideation-room').slice(0,60);}
+function exportGLB(){
+  if(typeof THREE.GLTFExporter!=='function'){alert('3D exporter is still loading — please try again in a moment.');return;}
+  var btn=$('exportglb'),old=btn?btn.textContent:'';if(btn){btn.textContent='Exporting…';btn.disabled=true;}
+  var hidden=[];
+  scene.traverse(function(o){
+    if(!o.visible)return;
+    if(o.isSprite||o.isLine||o.isLineSegments||o.isLineLoop||o.isPoints||o.isLight||o.isCamera||(o.type&&o.type.indexOf('Helper')>=0)){o.visible=false;hidden.push(o);}
+  });
+  function restore(){hidden.forEach(function(o){o.visible=true;});if(btn){btn.textContent=old;btn.disabled=false;}}
+  try{
+    new THREE.GLTFExporter().parse(scene,function(buf){
+      restore();
+      var blob=new Blob([buf],{type:'model/gltf-binary'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download=sanitizeName(S.apps&&S.apps[S.cur]&&S.apps[S.cur].name)+'.glb';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url);},3000);
+    },function(err){restore();console.error(err);alert('Export failed — see the browser console for details.');},
+    {binary:true,onlyVisible:true,maxTextureSize:2048});
+  }catch(e){restore();console.error(e);alert('Export failed — see the browser console for details.');}
+}
+$('exportglb').addEventListener('click',exportGLB);
 
 /* ---------- theme, resize, loop ---------- */
 function theme(){var cs=getComputedStyle(document.documentElement);scene.background=new THREE.Color(cs.getPropertyValue('--scene').trim()||'#e2e7ec');
