@@ -706,8 +706,9 @@ function morphStep(toIdx,dur,done){var from=S.apps[S.cur],to=S.apps[toIdx],P=pai
     morphActors.forEach(function(g){g.scale.setScalar(Math.max(.0001,g.userData.full*e))});
     if(k<1&&playing){playRAF=requestAnimationFrame(frame)}else{morphActors.forEach(function(m){if(m.parent)m.parent.remove(m)});morphActors=[];if(playing){goApp(toIdx,true);done&&done()}}}
   playRAF=requestAnimationFrame(frame)}
-function playLoop(){if(!playing)return;var next=(S.cur+1)%S.apps.length;morphStep(next,1200,function(){if(playing)playTO=setTimeout(playLoop,900)})}
-function startMorph(){if(S.apps.length<2)return;playing=true;setSel([]);closePop();$('varpop').hidden=true;renderApps();playTO=setTimeout(playLoop,200)}
+function playNext(){if(!playing)return;if(playIdx>=playSeq.length){stopMorph();return}var tgt=playSeq[playIdx++];morphStep(tgt,2000,function(){if(playing)playTO=setTimeout(playNext,700)})}
+function startMorph(){if(S.apps.length<2)return;playing=true;setSel([]);closePop();$('varpop').hidden=true;goApp(0,true);
+  playSeq=[];for(var i=1;i<S.apps.length;i++)playSeq.push(i);playSeq.push(0);playIdx=0;renderApps();playTO=setTimeout(playNext,400)}
 
 $('apps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.id==='app-play'){if(playing)stopMorph();else startMorph();renderApps();return}
@@ -758,7 +759,7 @@ function restoreSaved(g){var jobs=[];
   return Promise.all(jobs)}
 
 /* ---------- server, sign-in, projects ---------- */
-var me=null,authMode='in',nextMid=1,playing=false,playRAF=0,playTO=0;
+var me=null,authMode='in',nextMid=1,playing=false,playRAF=0,playTO=0,playSeq=[],playIdx=0;
 function api(a,body){var o={credentials:'same-origin'};if(body){o.method='POST';o.headers={'content-type':'application/json'};o.body=JSON.stringify(body)}
   return fetch('/api?a='+a,o).catch(function(){throw new Error('Could not reach the server. Check your connection and try again.')}).then(function(r){
     return r.json().catch(function(){return{error:'The server did not answer properly. Please try again.'}}).then(function(j){if(!r.ok||j.error){var e=new Error(j.error||'The request failed.');e.status=r.status;throw e}return j})})}
