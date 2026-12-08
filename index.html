@@ -299,6 +299,8 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 #insp{position:absolute;right:12px;bottom:12px;width:min(300px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 #insp .ih{display:flex;justify-content:space-between;gap:8px;align-items:start;margin-bottom:8px}
 #insp .ih strong{font:600 15px var(--display);overflow-wrap:anywhere}
+.vswap{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--accent);background:var(--soft);color:var(--accent);border-radius:999px;padding:3px 10px 3px 6px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
+.vswap svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .sw{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
 .sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
 .sw button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
@@ -475,6 +477,11 @@ function placeItem(it){var g=it._mesh;
   else{itemsG.add(g);g.position.set(it.x,it.mount==='ceiling'?R.h/1000:0,it.z);g.rotation.y=it.rot*Math.PI/180}}
 function show(it){if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it)}
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
+/* swap a placed built-in item to another variant, keeping its position, angle and scale */
+function swapVariant(it){var c=it.lib?catEntry(it.lib):null;if(!c||!c.variants||c.variants.length<2)return;
+  var cur=variantOf(c,it.variant),idx=c.variants.indexOf(cur),nv=c.variants[(idx+1)%c.variants.length];
+  loadBuilt(it.lib,nv.file).then(function(i){if(sel()!==it)return;it._obj=LIB[i].obj.clone();it.variant=nv.file;it.name=LIB[i].name;rebuildItem(it);commit()},
+    function(){msg('This posture loads on the deployed site. It is not bundled into this preview.')})}
 function detach(list){list.forEach(function(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh)})}
 function byId(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
 function data(it){var o={};for(var k in it)if(k[0]!=='_')o[k]=it[k];o._obj=it._obj;return o}
@@ -535,7 +542,8 @@ function vals(it){var o={scale:it.scale};if(it.mount==='wall'){o.u=Math.round(it
   o.x=Math.round(it.x*1000+R.w/2);o.z=Math.round(it.z*1000+R.d/2);o.rot=Math.round(it.rot*10)/10;if(it.mount==='ceiling')o.drop=Math.round(it.drop);return o}
 function renderInspector(){var list=selItems();if(!list.length){insp.hidden=true;return}insp.hidden=false;var h;
   if(list.length>1){h='<div class="ih"><strong>'+list.length+' items selected</strong><span class="tag">Group</span></div>'}
-  else{var it=list[0],v=vals(it);h='<div class="ih"><strong>'+esc(it.name)+'</strong><span class="tag">'+MOUNT[it.mount]+'</span></div><div class="grid2">';
+  else{var it=list[0],v=vals(it),vc=it.lib?catEntry(it.lib):null,hasV=vc&&vc.variants&&vc.variants.length>1,nvl=hasV?vc.variants[(vc.variants.indexOf(variantOf(vc,it.variant))+1)%vc.variants.length].label:'';
+    h='<div class="ih"><strong>'+esc((vc?vc.name:it.name))+'</strong>'+(hasV?'<button class="vswap" data-a="vswap" title="Switch to '+esc(nvl)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'+esc(nvl)+'</button>':'<span class="tag">'+MOUNT[it.mount]+'</span>')+'</div><div class="grid2">';
     if(it.mount==='wall')h+='<label class="f" for="i-wall">On wall<select id="i-wall" data-f="wall">'+['A','B','C','D'].map(function(k){return '<option'+(k===it.wall?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>'+num('u','Centre from left corner',v.u)+num('v','Centre height',v.v);
     else{h+=num('x','Centre from wall D',v.x)+num('z','Centre from wall A',v.z)+num('rot','Angle, degrees',v.rot,5);if(it.mount==='ceiling')h+=num('drop','Drop below ceiling',v.drop)}
     h+=num('scale','Scale factor',v.scale,.01)+'</div>'}
@@ -548,6 +556,7 @@ insp.addEventListener('change',function(e){var f=e.target.dataset.f,it=sel();if(
   clampItem(it);placeItem(it);syncInspector();commit()});
 function removeSel(){var list=selItems();if(!list.length)return;detach(list);list.forEach(function(it){S.items.splice(S.items.indexOf(it),1)});setSel([]);commit()}
 insp.addEventListener('click',function(e){var b=e.target.closest('button'),list=selItems();if(!b||!list.length)return;var a=b.dataset.a,it=list[0];
+  if(a==='vswap'){swapVariant(it);return}
   if(a==='l'||a==='r'){it.rot+=a==='r'?15:-15;clampItem(it);placeItem(it);syncInspector();commit()}
   else if(a==='del')removeSel();
   else if(a==='dup'){var ids=list.map(function(s){var o=copyOf(s);if(o.mount==='wall')o.u+=.3;else{o.x+=.4;o.z+=.4}S.items.push(o);show(o);return o.id});setSel(ids);commit()}});
@@ -644,7 +653,7 @@ function thumb(obj){try{if(!tR){tR=new THREE.WebGLRenderer({antialias:true,alpha
 function tile(attr,name,catg,img,opt){return '<button '+attr+' title="'+esc(name)+'">'+(opt?'<span class="optbadge" aria-hidden="true">+</span>':'')+'<span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
 function renderCat(){var own=LIB.map(function(L,i){return !L.key&&L.cat===curCat?tile('data-i="'+i+'"',L.name,L.cat,L.imgicon):''}).join('');
   $('cat').innerHTML=own||'<p class="note">None yet</p>';
-  var bl=CATALOG.filter(function(c){return c.category===curCat}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'',!!(c.variants&&c.variants.length>1))}).join('');
+  var bl=CATALOG.filter(function(c){return c.category===curCat}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'')}).join('');
   $('cat-built').innerHTML=bl||'<p class="note">None yet</p>';
   Array.prototype.forEach.call($('mtabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===curCat)})}
 function placeBuilt(b,key,vfile){b.disabled=true;loadBuilt(key,vfile).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})}
@@ -654,7 +663,7 @@ function openVariants(b,c){var vp=$('varpop');vp.innerHTML='<b>'+esc(c.name)+'</
   vp.querySelectorAll('[data-vf]').forEach(function(x){x.addEventListener('click',function(){vp.hidden=true;placeBuilt(b,c.key,x.dataset.vf)})})}
 document.addEventListener('click',function(e){if(!e.target.closest('#varpop')&&!e.target.closest('#cat-built'))$('varpop').hidden=true});
 $('cat-built').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var c=catEntry(b.dataset.k);
-  if(c&&c.variants&&c.variants.length>1){openVariants(b,c);return}
+  if(c&&c.variants&&c.variants.length){placeBuilt(b,c.key,c.variants[0].file);return}
   b.disabled=true;
   loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})});
 $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curCat=b.dataset.c;renderCat()}});
