@@ -301,8 +301,9 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 #view{position:absolute;inset:0;touch-action:none}
 #view canvas{display:block;width:100%;height:100%}
 .bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;pointer-events:none}
-.bar .btn{font-size:12px;padding:5px 9px}
-.bar .btn .ic{width:14px;height:14px}
+.bar{gap:5px}
+.bar .btn{font-size:11px;padding:4px 8px}
+.bar .btn .ic{width:13px;height:13px}
 body[data-sec="room"] .bar{left:352px}
 .bar>*{pointer-events:auto}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -327,11 +328,14 @@ body[data-sec="room"] .bar{left:352px}
 .appchip.on button{color:var(--panel);font-weight:600}
 .appchip button[data-e]{padding:6px 10px 6px 4px}
 #appbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;justify-content:center;max-width:calc(100% - 24px);pointer-events:none}
-#appbar .apps{margin:0;pointer-events:auto;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh);border-radius:999px;padding:6px 8px;gap:6px;justify-content:center;flex-wrap:wrap}
-#appbar .btn{font-size:12px;padding:5px 11px}
-#appbar .appchip button{font-size:12px;padding:5px 11px}
-#appbar .appchip button[data-e]{padding:5px 9px 5px 3px}
-#appbar .btn .ic{width:14px;height:14px}
+#appbar .apps{margin:0;pointer-events:auto;gap:5px;justify-content:center;flex-wrap:wrap}
+#appbar .btn{font-size:11px;padding:4px 8px}
+#appbar .btn .ic{width:13px;height:13px}
+#appbar #app-play{padding:4px 7px}
+#appbar #app-play .ic{width:15px;height:15px}
+#appbar .appchip{border-radius:6px;box-shadow:none}
+#appbar .appchip button{font-size:11px;padding:4px 8px}
+#appbar .appchip button[data-e]{padding:4px 7px 4px 2px}
 #app-pop{position:absolute;top:56px;right:12px;width:min(280px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:8px;z-index:3}
 #app-pop[hidden]{display:none}
 #app-pop strong{font:600 15px var(--display)}
@@ -449,8 +453,8 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
 #scrub-knob:active{cursor:grabbing}
 #scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-#catpanel{width:340px}#acpanel{width:448px}
-#acpanel{position:absolute;right:12px;top:60px;bottom:16px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#catpanel{width:255px}#acpanel{width:255px}
+#acpanel{position:absolute;right:12px;top:60px;bottom:84px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
 #acpanel[hidden]{display:none}
 #layers{left:472px}
 #catpanel .cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -463,7 +467,7 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 .actot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actot .card{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:10px;padding:10px 12px}
 .actot .card small{color:var(--muted);font-size:12.5px;display:block}
-.actot .card b{font:700 30px var(--display);display:block;margin-top:2px}
+.actot .card b{font:700 25px var(--display);display:block;margin-top:2px;white-space:nowrap}
 .actot .card .u{color:var(--danger)}
 .actot .card .t{color:var(--accent)}
 .acdelta{font-size:12px;color:var(--muted);margin-top:2px}
@@ -712,7 +716,9 @@ function buildRing(){clearG(ringG);var it=sel();if(!it||it.mount==='wall'){ringG
   ringPick=new THREE.Mesh(new THREE.RingGeometry(r-.13,r+.13,48),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));ringPick.rotation.x=-Math.PI/2;ringG.add(ringPick);
   ringG.visible=true}
 function refreshSel(){selIds=selIds.filter(byId);if(!$('layers').hidden)renderLayers();outlines.forEach(function(o){scene.remove(o.h);o.h.geometry.dispose();o.h.material.dispose()});
-  outlines=selItems().map(function(it){var h=new THREE.BoxHelper(it._mesh,accent.getHex());h.material.depthTest=false;h.renderOrder=20;scene.add(h);return{h:h,it:it}});
+  var _sl=selItems(),_cid=_sl.length?_sl[0].cluster:null,_clu=_cid&&_sl.every(function(x){return x.cluster===_cid});
+  if(_clu){var _t=_sl.filter(function(x){return x._mesh}),_bx=new THREE.Box3();_t.forEach(function(x){_bx.expandByObject(x._mesh)});var _h=new THREE.Box3Helper(_bx,accent.getHex());_h.material.depthTest=false;_h.renderOrder=20;scene.add(_h);outlines=[{h:_h,cluster:true,tiles:_t,box:_bx}]}
+  else outlines=_sl.map(function(it){var h=new THREE.BoxHelper(it._mesh,accent.getHex());h.material.depthTest=false;h.renderOrder=20;scene.add(h);return{h:h,it:it}});
   buildRing();renderInspector()}
 function setSel(ids){selIds=ids;refreshSel()}
 
@@ -901,11 +907,11 @@ $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button')
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
 function setSection(n){section=n;document.body.setAttribute('data-sec',n);stopPlay();
   Array.prototype.forEach.call($('secs').children,function(b){b.setAttribute('aria-pressed',b.dataset.sec===n)});
-  var addS=n==='add',acS=n==='acoustics',catAllowed=addS||acS;
-  $('catpanel').hidden=!addS;$('catshow').hidden=!acS;if(!catAllowed){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
+  var addS=n==='add',acS=n==='acoustics';
+  $('catpanel').hidden=!addS;$('catshow').hidden=true;if(!addS){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
   $('acpanel').hidden=!acS;closeTent&&closeTent();
   $('captitle').textContent='Add objects';
-  if(catAllowed)renderCat();
+  if(addS)renderCat();
   if(acS){renderAcoustics();cam3d()}}
 $('secs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setSection(b.dataset.sec)});
 $('layers-toggle').addEventListener('click',function(){var o=$('layers').hidden;$('layers').hidden=!o;this.setAttribute('aria-pressed',String(o));if(o)renderLayers()});
@@ -988,7 +994,7 @@ $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call
 /* ---------- applications: named layouts of the same room ---------- */
 var pop=$('app-pop'),popMode=null;
 function renderApps(){$('apps').innerHTML=S.apps.map(function(a,i){var on=i===S.cur;
-  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'+(S.apps.length>1?'<button class="btn" id="app-play" aria-pressed="'+(playRAF?'true':'false')+'" title="'+(playRAF?'Stop':'Play through applications')+'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(playRAF?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M7 5v14l12-7z"/>')+'</svg>'+(playRAF?'Stop':'Play')+'</button>':'')}
+  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'+(S.apps.length>1?'<button class="btn" id="app-play" aria-pressed="'+(playRAF?'true':'false')+'" aria-label="'+(playRAF?'Stop':'Play')+'" title="'+(playRAF?'Stop':'Play')+'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none">'+(playRAF?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M7 5v14l12-7z"/>')+'</svg></button>':'')}
 function closePop(){pop.hidden=true;popMode=null}
 function openPop(mode){popMode=mode;pop.hidden=false;$('app-pop-t').textContent=mode==='add'?'New application':'Edit application';
   $('app-name').value=mode==='add'?'Application '+(S.apps.length+1):S.apps[S.cur].name;$('app-copy-row').hidden=mode!=='add';$('app-copy').checked=true;
@@ -1068,7 +1074,7 @@ window.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObse
 function frame(){requestAnimationFrame(frame);controls.update();
   if(camera.position.y<0.12){camera.position.y=0.12;camera.lookAt(controls.target)}var cp=camera.position;
   ['A','B','C','D'].forEach(function(k){var w=WD[k];wallG[k].visible=((cp.x-w.o[0])*w.n[0]+(cp.z-w.o[1])*w.n[1])>0});
-  outlines.forEach(function(o){o.h.visible=!!(o.it._mesh&&o.it._mesh.parent&&o.it._mesh.parent.visible);o.h.update()});
+  outlines.forEach(function(o){if(o.cluster){var vis=o.tiles.some(function(t){return t._mesh&&t._mesh.parent&&t._mesh.parent.visible&&t._mesh.visible!==false});o.h.visible=vis;if(vis){o.box.makeEmpty();o.tiles.forEach(function(t){if(t._mesh)o.box.expandByObject(t._mesh)});o.h.box.copy(o.box)}}else{o.h.visible=!!(o.it._mesh&&o.it._mesh.parent&&o.it._mesh.parent.visible);o.h.update()}});
   var it=sel();if(it&&ringG.visible){ringG.position.set(it.x,.02,it.z);ringG.rotation.y=it.rot*Math.PI/180}
   renderer.render(scene,camera)}
 
