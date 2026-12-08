@@ -238,7 +238,8 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 .cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cat p{grid-column:1/-1;margin:0}
 .cat button:disabled{opacity:.55;cursor:progress}
-.cat button{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid var(--line);background:#fff;color:#16202b;border-radius:10px;padding:8px 6px;cursor:pointer;min-width:0}
+.cat button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid var(--line);background:#fff;color:#16202b;border-radius:10px;padding:8px 6px;cursor:pointer;min-width:0}
+.optbadge{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;line-height:20px}
 .thumb{width:64px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .thumb img{width:100%;height:100%;object-fit:contain}
 .thumb svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -248,6 +249,9 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 .tag{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;align-self:start;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .tag.ac{background:var(--soft);color:var(--accent);border-color:transparent}
 .import{margin-top:10px}
+#varpop{position:absolute;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:6px}
+#varpop[hidden]{display:none}
+#varpop b{align-self:center;font:600 13px var(--display);margin:0 4px}
 .import b{display:block;margin-bottom:4px}
 .import p{margin:0 0 8px;font-size:13px;color:var(--muted)}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:500}
@@ -272,6 +276,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
     <div class="cat" id="cat-built"></div>
     <h2 class="sec">Your models</h2>
     <div class="cat" id="cat"></div>
+    <div id="varpop" hidden></div>
     <div class="import" id="importBox">
       <label class="f" for="imp-mount" style="margin-bottom:8px">Placement for uploads<select id="imp-mount"><option value="floor">On the floor</option><option value="wall">On a wall</option><option value="ceiling">On the ceiling</option></select></label>
       <label class="btn pri" for="glb" title="Add your own .glb models. Not saved between visits."><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>Upload .glb</label>
@@ -474,7 +479,7 @@ function detach(list){list.forEach(function(it){if(it._mesh&&it._mesh.parent)it.
 function byId(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
 function data(it){var o={};for(var k in it)if(k[0]!=='_')o[k]=it[k];o._obj=it._obj;return o}
 function copyOf(it){var o=data(it);o.id=nextId++;o._obj=it._obj.clone();return o}
-function addFromLib(i){var L=LIB[i],n=S.items.length%5,it={id:nextId++,name:L.name,mount:L.mount,scale:L.scale,_obj:L.obj.clone()};if(L.key)it.lib=L.key;
+function addFromLib(i){var L=LIB[i],n=S.items.length%5,it={id:nextId++,mid:nextMid++,name:L.name,mount:L.mount,scale:L.scale,_obj:L.obj.clone()};if(L.key)it.lib=L.key;if(L.vfile)it.variant=L.vfile;
   if(L.mount==='wall'){var vis=['A','B','C','D'].filter(function(k){return wallG[k].visible});it.wall=vis.filter(function(k){return R.walls[k]==='hard'})[0]||vis[0]||'A';it.u=WD[it.wall].L/2+(n-2)*.15;it.v=1.4}
   else{it.x=(n-2)*.3;it.z=(n-2)*.3;it.rot=0;if(L.mount==='ceiling')it.drop=300}
   S.items.push(it);show(it);setSel([it.id]);commit()}
@@ -486,10 +491,12 @@ function prepModel(name,m,o,key,scale,catg){o.updateMatrixWorld(true);var bb=new
 function addModel(name,m,o){var i=prepModel(name,m,o,null,0,curCat);if(i<0)return null;renderCat();addFromLib(i);return LIB[i].scale}
 function catEntry(key){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].key===key)return CATALOG[i];return null}
 /* fetch a built-in product model once, then reuse it */
-function loadBuilt(key){if(BUILT[key])return BUILT[key];var c=catEntry(key);if(!c)return Promise.reject();
-  var p=fetch(encodeURI(c.file)).then(function(r){if(!r.ok)throw new Error('missing');return r.arrayBuffer()}).then(function(buf){return new Promise(function(res,rej){
-    new THREE.GLTFLoader().parse(buf,'',function(g){var i=prepModel(c.name,c.mount,g.scene,c.key,+c.scale,c.category);if(i<0)rej();else res(i)},rej)})});
-  BUILT[key]=p;p.catch(function(){delete BUILT[key]});return p}
+function variantOf(c,vf){if(!c.variants)return null;for(var i=0;i<c.variants.length;i++)if(c.variants[i].file===vf)return c.variants[i];return c.variants[0]}
+function loadBuilt(key,vfile){var c=catEntry(key);if(!c)return Promise.reject();var v=c.variants?variantOf(c,vfile):null,file=v?v.file:c.file,ck=key+(v?'|'+file:'');
+  if(BUILT[ck])return BUILT[ck];
+  var p=fetch(encodeURI(file)).then(function(r){if(!r.ok)throw new Error('missing');return r.arrayBuffer()}).then(function(buf){return new Promise(function(res,rej){
+    new THREE.GLTFLoader().parse(buf,'',function(g){var i=prepModel(v?c.name+' ('+v.label+')':c.name,c.mount,g.scene,c.key,+c.scale,c.category);if(i<0)rej();else{if(v){LIB[i].vfile=file;LIB[i].vlabel=v.label}res(i)}},rej)})});
+  BUILT[ck]=p;p.catch(function(){delete BUILT[ck]});return p}
 
 /* ---------- history: undo and redo ---------- */
 var hist=[],redoS=[];
@@ -564,7 +571,7 @@ function startMove(L){var movers;
   else{movers=selItems().filter(function(i){return i.mount!=='wall'});var q=planePoint(dragY(L))||{x:L.x,z:L.z};
     drag={mode:'move',lead:L,p0:q,st:movers.map(function(i){return{it:i,x:i.x,z:i.z}})}}
   controls.enabled=false;view.style.cursor='grabbing'}
-view.addEventListener('pointerdown',function(e){if(e.button!==0)return;setRay(e);var it=sel(),multi=e.shiftKey||e.ctrlKey||e.metaKey||multiMode;
+view.addEventListener('pointerdown',function(e){if(e.button!==0)return;if(playing)return;setRay(e);var it=sel(),multi=e.shiftKey||e.ctrlKey||e.metaKey||multiMode;
   if(it&&ringG.visible&&!multi){if(ray.intersectObjects([ringPick,ringHandle],false).length){var p=planePoint(0);if(p){drag={mode:'rot',lead:it,a0:Math.atan2(p.x-it.x,p.z-it.z),r0:it.rot};controls.enabled=false;return}}}
   var hit=pickItem();
   if(hit){var has=selIds.indexOf(hit.id)>=0;
@@ -634,13 +641,21 @@ function thumb(obj){try{if(!tR){tR=new THREE.WebGLRenderer({antialias:true,alpha
       tS=new THREE.Scene();tS.add(new THREE.HemisphereLight(0xffffff,0x9aa3ab,.9));var d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(2,4,3);tS.add(d);tC=new THREE.PerspectiveCamera(30,1,.001,5000)}
     var o=obj.clone();tS.add(o);o.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),r=bb.getSize(new THREE.Vector3()).length()/2||1;
     tC.position.set(c.x+r*2.1,c.y+r*1.6,c.z+r*2.9);tC.lookAt(c);tR.render(tS,tC);tS.remove(o);return tR.domElement.toDataURL('image/png')}catch(e){return''}}
-function tile(attr,name,catg,img){return '<button '+attr+' title="'+esc(name)+'"><span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
+function tile(attr,name,catg,img,opt){return '<button '+attr+' title="'+esc(name)+'">'+(opt?'<span class="optbadge" aria-hidden="true">+</span>':'')+'<span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
 function renderCat(){var own=LIB.map(function(L,i){return !L.key&&L.cat===curCat?tile('data-i="'+i+'"',L.name,L.cat,L.imgicon):''}).join('');
   $('cat').innerHTML=own||'<p class="note">None yet</p>';
-  var bl=CATALOG.filter(function(c){return c.category===curCat}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'')}).join('');
+  var bl=CATALOG.filter(function(c){return c.category===curCat}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'',!!(c.variants&&c.variants.length>1))}).join('');
   $('cat-built').innerHTML=bl||'<p class="note">None yet</p>';
   Array.prototype.forEach.call($('mtabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===curCat)})}
-$('cat-built').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;b.disabled=true;
+function placeBuilt(b,key,vfile){b.disabled=true;loadBuilt(key,vfile).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})}
+function openVariants(b,c){var vp=$('varpop');vp.innerHTML='<b>'+esc(c.name)+'</b>'+c.variants.map(function(v,j){return '<button class="btn" data-vf="'+esc(v.file)+'" data-j="'+j+'">'+esc(v.label)+'</button>'}).join('');
+  var pane=$('p-furn'),pr=pane.getBoundingClientRect(),br=b.getBoundingClientRect();vp.hidden=false;var w=vp.offsetWidth;
+  vp.style.left=Math.max(8,Math.min(br.left-pr.left,pane.clientWidth-w-8))+'px';vp.style.top=(b.offsetTop+b.offsetHeight+6)+'px';
+  vp.querySelectorAll('[data-vf]').forEach(function(x){x.addEventListener('click',function(){vp.hidden=true;placeBuilt(b,c.key,x.dataset.vf)})})}
+document.addEventListener('click',function(e){if(!e.target.closest('#varpop')&&!e.target.closest('#cat-built'))$('varpop').hidden=true});
+$('cat-built').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var c=catEntry(b.dataset.k);
+  if(c&&c.variants&&c.variants.length>1){openVariants(b,c);return}
+  b.disabled=true;
   loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})});
 $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curCat=b.dataset.c;renderCat()}});
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
@@ -657,15 +672,48 @@ $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call
 /* ---------- applications: named layouts of the same room ---------- */
 var pop=$('app-pop'),popMode=null;
 function renderApps(){$('apps').innerHTML=S.apps.map(function(a,i){var on=i===S.cur;
-  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'}
+  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'+(S.apps.length>1?'<button class="btn" id="app-play" aria-pressed="'+playing+'" title="Play through applications">'+(playing?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>Stop':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play')+'</button>':'')}
 function closePop(){pop.hidden=true;popMode=null}
 function openPop(mode){popMode=mode;pop.hidden=false;$('app-pop-t').textContent=mode==='add'?'New application':'Edit application';
   $('app-name').value=mode==='add'?'Application '+(S.apps.length+1):S.apps[S.cur].name;$('app-copy-row').hidden=mode!=='add';$('app-copy').checked=true;
   $('app-del').hidden=mode==='add'||S.apps.length<2;$('app-ok').textContent=mode==='add'?'Add':'Save';$('app-name').focus();$('app-name').select()}
-function goApp(i){detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);renderApps()}
+function goApp(i,quiet){detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet)renderApps()}
+/* ----- morph play: animate the room from one application's layout to the next ----- */
+function sig(x){return (x.lib||'u')+'|'+(x.variant||'')+'|'+x.mount+'|'+(x.mount==='wall'?(x.wall||''):'')}
+function pairItems(from,to){var pairs=[],used={},fOnly=[],tOnly=[],toByMid={};
+  to.forEach(function(t){if(t.mid!=null)toByMid[t.mid]=t});
+  var remF=[];from.forEach(function(f){var t=f.mid!=null?toByMid[f.mid]:null;if(t&&!used[t.id]&&sig(f)===sig(t)){used[t.id]=1;pairs.push([f,t])}else remF.push(f)});
+  var buckets={};to.forEach(function(t){if(used[t.id])return;var s=sig(t);(buckets[s]=buckets[s]||[]).push(t)});
+  remF.forEach(function(f){var b=buckets[sig(f)];if(b&&b.length){var t=b.shift();used[t.id]=1;pairs.push([f,t])}else fOnly.push(f)});
+  to.forEach(function(t){if(!used[t.id])tOnly.push(t)});return{pairs:pairs,fOnly:fOnly,tOnly:tOnly}}
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function angLerp(a,b,t){var d=((b-a)%360+540)%360-180;return a+d*t}
+function setItemMesh(it,o){ /* o:{x,z,rot} floor/ceiling, or {u,v} wall */
+  var g=it._mesh;if(!g)return;
+  if(it.mount==='wall'){g.position.set(o.u,o.v,0)}else{g.position.set(o.x,it.mount==='ceiling'?R.h/1000:0,o.z);g.rotation.y=o.rot*Math.PI/180}}
+function stopMorph(){playing=false;if(playRAF)cancelAnimationFrame(playRAF);clearTimeout(playTO);playRAF=0;playTO=0;morphActors.forEach(function(m){if(m.parent)m.parent.remove(m)});morphActors=[];goApp(S.cur);}
+var morphActors=[];
+function morphStep(toIdx,dur,done){var from=S.apps[S.cur],to=S.apps[toIdx],P=pairItems(from.items,to.items);
+  // spawn fade-in actors for items only in target (clone of their saved mesh), scaled from 0
+  morphActors=[];P.tOnly.forEach(function(t){if(!t._obj)return;var it={mount:t.mount,wall:t.wall,scale:t.scale,_obj:t._obj.clone(),mid:-1};var g=makeMesh(it);
+    (t.mount==='wall'?wallG[t.wall]:itemsG).add(g);setItemMesh(it,t.mount==='wall'?{u:t.u,v:t.v}:{x:t.x,z:t.z,rot:t.rot});g.userData.full=t.scale||1;g.scale.setScalar(g.userData.full*.0001);morphActors.push(g)});
+  var start=null;
+  function frame(ts){if(!playing){return}if(start==null)start=ts;var k=Math.min(1,(ts-start)/dur),e=ease(k);
+    P.pairs.forEach(function(pr){var f=pr[0],t=pr[1];if(!f._mesh)return;
+      if(f.mount==='wall')setItemMesh(f,{u:f.u+(t.u-f.u)*e,v:f.v+(t.v-f.v)*e});
+      else setItemMesh(f,{x:f.x+(t.x-f.x)*e,z:f.z+(t.z-f.z)*e,rot:angLerp(f.rot,t.rot,e)})});
+    P.fOnly.forEach(function(f){if(f._mesh){var s=Math.max(.001,1-e);f._mesh.scale.setScalar((f.scale||1)*s)}});
+    morphActors.forEach(function(g){g.scale.setScalar(Math.max(.0001,g.userData.full*e))});
+    if(k<1&&playing){playRAF=requestAnimationFrame(frame)}else{morphActors.forEach(function(m){if(m.parent)m.parent.remove(m)});morphActors=[];if(playing){goApp(toIdx,true);done&&done()}}}
+  playRAF=requestAnimationFrame(frame)}
+function playLoop(){if(!playing)return;var next=(S.cur+1)%S.apps.length;morphStep(next,1200,function(){if(playing)playTO=setTimeout(playLoop,900)})}
+function startMorph(){if(S.apps.length<2)return;playing=true;setSel([]);closePop();$('varpop').hidden=true;renderApps();playTO=setTimeout(playLoop,200)}
+
 $('apps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.id==='app-play'){if(playing)stopMorph();else startMorph();renderApps();return}
+  if(playing)return;
   if(b.id==='app-add')openPop('add');else if(b.dataset.e)openPop('edit');
-  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){closePop();goApp(+b.dataset.i);commit()}});
+  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){if(playing)stopMorph();closePop();goApp(+b.dataset.i);commit()}});
 pop.addEventListener('submit',function(e){e.preventDefault();var name=$('app-name').value.trim().slice(0,40);if(!name){$('app-name').focus();return}
   if(popMode==='add'){S.apps.push({name:name,items:$('app-copy').checked?S.items.map(copyOf):[]});goApp(S.apps.length-1)}
   else{S.apps[S.cur].name=name;renderApps()}
@@ -700,17 +748,17 @@ function frame(){requestAnimationFrame(frame);controls.update();var cp=camera.po
 syncRoomPanel();buildRoom();renderCat();renderApps();theme();resize();cam3d();hist=[snap()];updUndo();frame();
 /* built-in catalogue */
 var catalogReady=fetch('catalog.json').then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(list){
-  CATALOG=Array.isArray(list)?list.filter(function(c){return c&&c.key&&c.file&&c.name&&MOUNT[c.mount]}).map(function(c){if(c.category!=='acoustics')c.category='furniture';return c}):[];renderCat()});
+  CATALOG=Array.isArray(list)?list.filter(function(c){return c&&c.key&&c.name&&MOUNT[c.mount]&&(c.file||(c.variants&&c.variants.length))}).map(function(c){if(c.category!=='acoustics')c.category='furniture';return c}):[];renderCat()});
 /* put back the built-in products a saved project uses */
 function restoreSaved(g){var jobs=[];
   S.apps.forEach(function(app){(app._saved||[]).forEach(function(sv){if(!sv||!catEntry(sv.lib))return;
-    jobs.push(loadBuilt(sv.lib).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};
+    jobs.push(loadBuilt(sv.lib,sv.variant).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,mid:+sv.mid||nextMid++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};if(L.vfile)it.variant=L.vfile;
       if(L.mount==='wall'){it.wall=WD[sv.wall]?sv.wall:'A';it.u=+sv.u||0;it.v=+sv.v||0}else{it.x=+sv.x||0;it.z=+sv.z||0;it.rot=+sv.rot||0;if(L.mount==='ceiling')it.drop=+sv.drop||0}
       app.items.push(it);if(app.items===S.items)show(it)},function(){}))});app._saved=null});
   return Promise.all(jobs)}
 
 /* ---------- server, sign-in, projects ---------- */
-var me=null,authMode='in';
+var me=null,authMode='in',nextMid=1,playing=false,playRAF=0,playTO=0;
 function api(a,body){var o={credentials:'same-origin'};if(body){o.method='POST';o.headers={'content-type':'application/json'};o.body=JSON.stringify(body)}
   return fetch('/api?a='+a,o).catch(function(){throw new Error('Could not reach the server. Check your connection and try again.')}).then(function(r){
     return r.json().catch(function(){return{error:'The server did not answer properly. Please try again.'}}).then(function(j){if(!r.ok||j.error){var e=new Error(j.error||'The request failed.');e.status=r.status;throw e}return j})})}
@@ -777,7 +825,7 @@ function openProject(id){return api('open',{id:id}).then(function(j){curProj=j.p
   load(j.project.data);selIds=[];dispAlarm=false;dirty=false;restoring=true;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();tab(true);
   screen('plan');$('pname').textContent=j.project.name+(j.project.mine?'':' · shared by '+j.project.ownerName);setSave('Saved');cam3d();
   catalogReady.then(function(){return restoreSaved(g)}).then(function(){if(g!==gen)return;restoring=false;hist=[snap()];redoS=[];updUndo()})})}
-$('go-home').addEventListener('click',function(){if(curProj&&!curProj.hasThumb&&S.cur===0)dirty=true;flush().then(goHome)});
+$('go-home').addEventListener('click',function(){if(playing)stopMorph();if(curProj&&!curProj.hasThumb&&S.cur===0)dirty=true;flush().then(goHome)});
 window.addEventListener('pagehide',function(){if(dirty&&curProj)try{fetch('/api?a=save',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:curProj.id,data:serial()})})}catch(e){}});
 api('me').then(function(j){if(j.user){me=j.user;goHome()}else screen('auth')},function(e){screen('auth');showErr('au-err',e.message)});
 })();

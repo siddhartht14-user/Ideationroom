@@ -1,17 +1,19 @@
 [
   {
-    "key": "zody-ii-perch",
-    "name": "YP Echo Zody II (Perch)",
-    "category": "furniture",
-    "mount": "floor",
-    "file": "YP Echo Zody II Perch Position.glb"
-  },
-  {
     "key": "zody-ii",
     "name": "YP Echo Zody II",
     "category": "furniture",
     "mount": "floor",
-    "file": "YP Echo Zody II.glb"
+    "variants": [
+      {
+        "label": "Sit",
+        "file": "YP Echo Zody II.glb"
+      },
+      {
+        "label": "Stand",
+        "file": "YP Echo Zody II Perch Position.glb"
+      }
+    ]
   },
   {
     "key": "buzzicube-3d-solo",
