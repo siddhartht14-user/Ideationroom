@@ -13,7 +13,8 @@
         "label": "Stand",
         "file": "YP Echo Zody II Perch Position.glb"
       }
-    ]
+    ],
+    "icon": "icons/zody-ii.jpg"
   },
   {
     "key": "buzzicube-3d-solo",
@@ -141,5 +142,15 @@
     "footprint": "base",
     "icon": "icons/planter-80.jpg",
     "file": "BuzziPlanter 80 Small.glb"
+  },
+  {
+    "key": "buzzitent",
+    "name": "BuzziTent",
+    "category": "acoustics",
+    "mount": "ceiling",
+    "icon": "icons/buzzitent.jpg",
+    "file": "BuzziTent.glb",
+    "cluster": true,
+    "tileLong": 1400
   }
 ]
