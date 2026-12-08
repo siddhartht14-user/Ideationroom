@@ -528,7 +528,8 @@ function makeMesh(it){var g=new THREE.Group();it._obj.position.y=it.mount==='cei
   g.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3());
   it._size=sz;it._r=Math.max(.3,.5*Math.hypot(sz.x,sz.z));g.userData.itemId=it.id;it._mesh=g;return g}
 /* half footprint of a floor or ceiling item at its current angle */
-function half(it){var s=it._size||{x:0,z:0},a=it.rot*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a));return{x:(c*s.x+n*s.z)/2,z:(n*s.x+c*s.z)/2}}
+function half(it){var hx,hz;if(it.baseHX!=null){hx=it.baseHX*(it.scale||1);hz=it.baseHZ*(it.scale||1)}else{var s=it._size||{x:0,z:0};hx=s.x/2;hz=s.z/2}
+  var a=it.rot*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a));return{x:c*hx+n*hz,z:n*hx+c*hz}}
 function clampItem(it){var W=R.w/1000,D=R.d/1000,H=R.h/1000,sz=it._size||{x:0,y:0,z:0};
   if(it.mount==='wall'){if(!WD[it.wall])it.wall='A';var L=WD[it.wall].L;it.u=clamp(it.u,sz.x/2,L-sz.x/2);it.v=clamp(it.v,sz.y/2,H-sz.y/2);it.rot=((((it.rot||0)%360)+360)%360)}
   else{it.rot=((it.rot%360)+360)%360;var h=half(it);it.x=clamp(it.x,-W/2+h.x,W/2-h.x);it.z=clamp(it.z,-D/2+h.z,D/2-h.z);
@@ -547,15 +548,21 @@ function detach(list){list.forEach(function(it){if(it._mesh&&it._mesh.parent)it.
 function byId(id){for(var i=0;i<S.items.length;i++)if(S.items[i].id===id)return S.items[i];return null}
 function data(it){var o={};for(var k in it)if(k[0]!=='_')o[k]=it[k];o._obj=it._obj;return o}
 function copyOf(it){var o=data(it);o.id=nextId++;o._obj=it._obj.clone();return o}
-function addFromLib(i){var L=LIB[i],n=S.items.length%5,it={id:nextId++,mid:nextMid++,name:L.name,mount:L.mount,scale:L.scale,_obj:L.obj.clone()};if(L.key)it.lib=L.key;if(L.vfile)it.variant=L.vfile;
+function addFromLib(i){var L=LIB[i],n=S.items.length%5,it={id:nextId++,mid:nextMid++,name:L.name,mount:L.mount,scale:L.scale,_obj:L.obj.clone()};if(L.key)it.lib=L.key;if(L.vfile)it.variant=L.vfile;if(L.baseHX!=null){it.baseHX=L.baseHX;it.baseHZ=L.baseHZ}
   if(L.mount==='wall'){var vis=['A','B','C','D'].filter(function(k){return wallG[k].visible});it.wall=vis.filter(function(k){return R.walls[k]==='hard'})[0]||vis[0]||'A';it.u=WD[it.wall].L/2+(n-2)*.15;it.v=1.4}
   else{it.x=(n-2)*.3;it.z=(n-2)*.3;it.rot=0;if(L.mount==='ceiling')it.drop=300}
   if(L.mount==='wall')it.rot=0;S.items.push(it);show(it);setSel([it.id]);if(!$('layers').hidden)renderLayers();commit();askAllApps(it)}
-function prepModel(name,m,o,key,scale,catg){o.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(o);if(bb.isEmpty())return -1;
+function prepModel(name,m,o,key,scale,catg,footprint){o.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(o);if(bb.isEmpty())return -1;
   var c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
   o.position.x-=c.x;o.position.z-=m==='wall'?bb.min.z:c.z;o.position.y-=m==='wall'?c.y:(m==='ceiling'?bb.max.y:bb.min.y);
   var w=new THREE.Group();w.add(o);var sc=scale>0?scale:(Math.max(sz.x,sz.y,sz.z)>30?.001:1);
-  LIB.push({name:name,mount:m,cat:catg||'furniture',obj:w,scale:sc,key:key||null,dim:Math.round(sz.x*sc*1000)+' × '+Math.round(sz.z*sc*1000)+' × '+Math.round(sz.y*sc*1000)});return LIB.length-1}
+  var bhx=null,bhz=null;
+  if(footprint==='base'){w.updateMatrixWorld(true);var bb2=new THREE.Box3().setFromObject(w),sz2=bb2.getSize(new THREE.Vector3()),slab=bb2.min.y+sz2.y*0.30;
+    var mnx=Infinity,mxx=-Infinity,mnz=Infinity,mxz=-Infinity,found=false,vv=new THREE.Vector3();
+    w.traverse(function(ms){if(!ms.isMesh||!ms.geometry||!ms.geometry.attributes||!ms.geometry.attributes.position)return;var pa=ms.geometry.attributes.position,st=Math.max(1,Math.floor(pa.count/4000));
+      for(var q=0;q<pa.count;q+=st){vv.fromBufferAttribute(pa,q).applyMatrix4(ms.matrixWorld);if(vv.y<=slab){found=true;if(vv.x<mnx)mnx=vv.x;if(vv.x>mxx)mxx=vv.x;if(vv.z<mnz)mnz=vv.z;if(vv.z>mxz)mxz=vv.z}}});
+    if(found){bhx=Math.max(.02,(mxx-mnx)/2);bhz=Math.max(.02,(mxz-mnz)/2)}}
+  LIB.push({name:name,mount:m,cat:catg||'furniture',obj:w,scale:sc,key:key||null,baseHX:bhx,baseHZ:bhz,dim:Math.round(sz.x*sc*1000)+' × '+Math.round(sz.z*sc*1000)+' × '+Math.round(sz.y*sc*1000)});return LIB.length-1}
 function addModel(name,m,o){var i=prepModel(name,m,o,null,0,'furniture');if(i<0)return null;renderCat();addFromLib(i);return LIB[i].scale}
 function catEntry(key){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].key===key)return CATALOG[i];return null}
 /* fetch a built-in product model once, then reuse it */
@@ -564,7 +571,7 @@ function loadBuilt(key,vfile){var c=catEntry(key);if(!c)return Promise.reject();
   if(BUILT[ck])return BUILT[ck];
   function tryFetch(n){return fetch(encodeURI(file)).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).catch(function(e){if(n>0)return new Promise(function(z){setTimeout(z,700)}).then(function(){return tryFetch(n-1)});throw e})}
   var p=tryFetch(3).then(function(buf){return new Promise(function(res,rej){
-    new THREE.GLTFLoader().parse(buf,'',function(g){var i=prepModel(v?c.name+' ('+v.label+')':c.name,c.mount,g.scene,c.key,+c.scale,c.category);if(i<0)rej();else{if(v){LIB[i].vfile=file;LIB[i].vlabel=v.label}res(i)}},rej)})});
+    new THREE.GLTFLoader().parse(buf,'',function(g){var i=prepModel(v?c.name+' ('+v.label+')':c.name,c.mount,g.scene,c.key,+c.scale,c.category,c.footprint);if(i<0)rej();else{if(v){LIB[i].vfile=file;LIB[i].vlabel=v.label}res(i)}},rej)})});
   BUILT[ck]=p;p.catch(function(){delete BUILT[ck]});return p}
 
 /* ---------- history: undo and redo ---------- */
@@ -850,7 +857,7 @@ var catalogReady=fetch('catalog.json').then(function(r){return r.ok?r.json():[]}
 /* put back the built-in products a saved project uses */
 function restoreSaved(g){var jobs=[];
   S.apps.forEach(function(app){(app._saved||[]).forEach(function(sv){if(!sv||!catEntry(sv.lib))return;
-    jobs.push(loadBuilt(sv.lib,sv.variant).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,mid:+sv.mid||nextMid++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};if(L.vfile)it.variant=L.vfile;
+    jobs.push(loadBuilt(sv.lib,sv.variant).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,mid:+sv.mid||nextMid++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};if(L.vfile)it.variant=L.vfile;if(L.baseHX!=null){it.baseHX=L.baseHX;it.baseHZ=L.baseHZ}
       if(L.mount==='wall'){it.wall=WD[sv.wall]?sv.wall:'A';it.u=+sv.u||0;it.v=+sv.v||0}else{it.x=+sv.x||0;it.z=+sv.z||0;it.rot=+sv.rot||0;if(L.mount==='ceiling')it.drop=+sv.drop||0}
       app.items.push(it);if(app.items===S.items)show(it)},
       function(){if(g!==gen)return;var gh={id:nextId++,mid:+sv.mid||nextMid++,lib:sv.lib,name:sv.name||'Model',mount:MOUNT[sv.mount]?sv.mount:'floor',scale:+sv.scale>0?+sv.scale:1,_ghost:true};

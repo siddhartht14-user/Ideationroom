@@ -48,42 +48,48 @@
     "name": "BuzziPlanter 45 Small",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 45 Small.glb"
+    "file": "BuzziPlanter 45 Small.glb",
+    "footprint": "base"
   },
   {
     "key": "planter-45-medium",
     "name": "BuzziPlanter 45 Medium",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 45 Medium.glb"
+    "file": "BuzziPlanter 45 Medium.glb",
+    "footprint": "base"
   },
   {
     "key": "planter-45-large",
     "name": "BuzziPlanter 45 Large",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 45 Large.glb"
+    "file": "BuzziPlanter 45 Large.glb",
+    "footprint": "base"
   },
   {
     "key": "planter-45-long-sm",
     "name": "BuzziPlanter 45 Long Small",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 45 long small.glb"
+    "file": "BuzziPlanter 45 long small.glb",
+    "footprint": "base"
   },
   {
     "key": "planter-45-long-md",
     "name": "BuzziPlanter 45 Long Medium",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 45 Long medium.glb"
+    "file": "BuzziPlanter 45 Long medium.glb",
+    "footprint": "base"
   },
   {
     "key": "planter-80-small",
     "name": "BuzziPlanter 80 Small",
     "category": "furniture",
     "mount": "floor",
-    "file": "BuzziPlanter 80 Small.glb"
+    "file": "BuzziPlanter 80 Small.glb",
+    "footprint": "base"
   },
   {
     "key": "buzzitotem",
