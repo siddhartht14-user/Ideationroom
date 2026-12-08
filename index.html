@@ -475,7 +475,7 @@ function clampItem(it){var W=R.w/1000,D=R.d/1000,H=R.h/1000,sz=it._size||{x:0,y:
 function placeItem(it){var g=it._mesh;
   if(it.mount==='wall'){wallG[it.wall].add(g);g.position.set(it.u,it.v,0);g.rotation.y=0}
   else{itemsG.add(g);g.position.set(it.x,it.mount==='ceiling'?R.h/1000:0,it.z);g.rotation.y=it.rot*Math.PI/180}}
-function show(it){if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it)}
+function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it)}
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
 /* swap a placed built-in item to another variant, keeping its position, angle and scale */
 function swapVariant(it){var c=it.lib?catEntry(it.lib):null;if(!c||!c.variants||c.variants.length<2)return;
@@ -501,7 +501,8 @@ function catEntry(key){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].key===key)
 function variantOf(c,vf){if(!c.variants)return null;for(var i=0;i<c.variants.length;i++)if(c.variants[i].file===vf)return c.variants[i];return c.variants[0]}
 function loadBuilt(key,vfile){var c=catEntry(key);if(!c)return Promise.reject();var v=c.variants?variantOf(c,vfile):null,file=v?v.file:c.file,ck=key+(v?'|'+file:'');
   if(BUILT[ck])return BUILT[ck];
-  var p=fetch(encodeURI(file)).then(function(r){if(!r.ok)throw new Error('missing');return r.arrayBuffer()}).then(function(buf){return new Promise(function(res,rej){
+  function tryFetch(n){return fetch(encodeURI(file)).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).catch(function(e){if(n>0)return new Promise(function(z){setTimeout(z,700)}).then(function(){return tryFetch(n-1)});throw e})}
+  var p=tryFetch(3).then(function(buf){return new Promise(function(res,rej){
     new THREE.GLTFLoader().parse(buf,'',function(g){var i=prepModel(v?c.name+' ('+v.label+')':c.name,c.mount,g.scene,c.key,+c.scale,c.category);if(i<0)rej();else{if(v){LIB[i].vfile=file;LIB[i].vlabel=v.label}res(i)}},rej)})});
   BUILT[ck]=p;p.catch(function(){delete BUILT[ck]});return p}
 
@@ -764,7 +765,11 @@ function restoreSaved(g){var jobs=[];
   S.apps.forEach(function(app){(app._saved||[]).forEach(function(sv){if(!sv||!catEntry(sv.lib))return;
     jobs.push(loadBuilt(sv.lib,sv.variant).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,mid:+sv.mid||nextMid++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};if(L.vfile)it.variant=L.vfile;
       if(L.mount==='wall'){it.wall=WD[sv.wall]?sv.wall:'A';it.u=+sv.u||0;it.v=+sv.v||0}else{it.x=+sv.x||0;it.z=+sv.z||0;it.rot=+sv.rot||0;if(L.mount==='ceiling')it.drop=+sv.drop||0}
-      app.items.push(it);if(app.items===S.items)show(it)},function(){}))});app._saved=null});
+      app.items.push(it);if(app.items===S.items)show(it)},
+      function(){if(g!==gen)return;var gh={id:nextId++,mid:+sv.mid||nextMid++,lib:sv.lib,name:sv.name||'Model',mount:MOUNT[sv.mount]?sv.mount:'floor',scale:+sv.scale>0?+sv.scale:1,_ghost:true};
+        if(sv.variant)gh.variant=sv.variant;
+        if(gh.mount==='wall'){gh.wall=WD[sv.wall]?sv.wall:'A';gh.u=+sv.u||0;gh.v=+sv.v||0}else{gh.x=+sv.x||0;gh.z=+sv.z||0;gh.rot=+sv.rot||0;gh.drop=+sv.drop||0}
+        app.items.push(gh)}))});app._saved=null});
   return Promise.all(jobs)}
 
 /* ---------- server, sign-in, projects ---------- */
