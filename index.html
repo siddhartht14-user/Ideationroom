@@ -93,6 +93,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
   <button class="tb" id="save-now" aria-label="Save" title="Save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-5-7 5V3a1 1 0 0 1 1-1Z"/></svg></button>
   <button class="tb" id="share-now" aria-label="Share" title="Share" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 2 9l9 4 4 9z"/></svg></button>
   <span id="savest" role="status"></span>
+  <nav id="secs" aria-label="Section"><button data-sec="room" aria-pressed="true">Room</button><button data-sec="add" aria-pressed="false">Add Objects</button><button data-sec="acoustics" aria-pressed="false">Acoustics</button></nav>
   <span id="pname"></span>
   <button class="avatar" id="me-btn" aria-haspopup="true" aria-expanded="false" aria-controls="me-menu" title="Account"></button>
   <span class="count" id="me-count" title="Projects you created">0</span>
@@ -177,10 +178,6 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
     <h1>Ideation Room Planner</h1>
     <p>All dimensions in mm</p>
   </header>
-  <div class="steps" role="tablist">
-    <button id="tab-room" role="tab" aria-selected="true" aria-controls="p-room">1 · Room</button>
-    <button id="tab-furn" role="tab" aria-selected="false" aria-controls="p-furn">2 · Add objects</button>
-  </div>
 
   <div class="pane" id="p-room" role="tabpanel">
     <fieldset>
@@ -229,6 +226,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
       <p class="note" id="s-read"></p>
     </fieldset>
   </div>
+</aside>
 
 <style>
 .mtabs{display:flex;gap:6px;margin-bottom:12px}
@@ -267,10 +265,13 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 @media (pointer:coarse){.btn,.mtabs button,.appchip button,.steps button,.cat button,.f input,.f select{min-height:44px}.bar{gap:8px}}
 
 </style>
-  <div class="pane" id="p-furn" role="tabpanel" hidden>
+<aside id="catpanel" hidden>
+  <div class="caphead"><strong id="captitle">Add objects</strong><button class="capx" id="layers-toggle" title="Layers" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+  <div class="pane">
     <div class="mtabs" id="mtabs">
-      <button data-c="furniture" aria-pressed="true">Furniture</button>
-      <button data-c="acoustics" aria-pressed="false">Acoustics</button>
+      <button data-m="floor" aria-pressed="true">Floor</button>
+      <button data-m="wall" aria-pressed="false">Wall</button>
+      <button data-m="ceiling" aria-pressed="false">Ceiling</button>
     </div>
     <h2 class="sec">Products</h2>
     <div class="cat" id="cat-built"></div>
@@ -283,6 +284,10 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
       <input id="glb" type="file" accept=".glb,model/gltf-binary" multiple hidden>
     </div>
   </div>
+</aside>
+<aside id="layers" hidden>
+  <div class="caphead"><strong>Layers</strong><button class="capx" id="layers-close" title="Close" aria-label="Close">&times;</button></div>
+  <div class="pane" id="layerlist"></div>
 </aside>
 
 <style>
@@ -351,8 +356,64 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
   <div id="msg" hidden role="status"></div>
   <div class="hint" id="hint" hidden><b>Tips</b><ul><li>Click to select, drag to move</li><li>Shift-click selects several</li><li>Drag the floor ring to turn</li><li>Arrow keys nudge</li><li>Drag empty space to orbit</li></ul></div>
   <div id="insp" hidden></div>
+  <div id="scrub" hidden><div id="scrub-track"><div id="scrub-fill"></div><div id="scrub-dots"></div><button id="scrub-knob" aria-label="Morph between settings"></button></div><div id="scrub-label"></div></div>
 </main>
 </div>
+<style>
+/* ---- glass theme + full-width 3D layout ---- */
+:root{--glass:rgba(255,255,255,.60);--glass-brd:rgba(255,255,255,.55);--glass-blur:blur(16px) saturate(1.35);--glass-sh:0 10px 30px rgba(16,29,52,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(22,30,40,.55);--glass-brd:rgba(255,255,255,.12);--glass-sh:0 10px 30px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--glass:rgba(22,30,40,.55);--glass-brd:rgba(255,255,255,.12);--glass-sh:0 10px 30px rgba(0,0,0,.45)}
+.app{display:block;position:relative;height:100%}
+.stage{position:absolute;inset:0}
+.glass{background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+/* room panel: slides in for the Room section, away otherwise */
+.side{position:absolute;left:0;top:0;bottom:0;width:340px;z-index:5;border:0;border-right:1px solid var(--glass-brd);background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);transform:translateX(0);transition:transform .35s ease}
+body:not([data-sec="room"]) .side{transform:translateX(-102%)}
+.side header h1{font-size:19px}
+/* floating catalogue + layers */
+#catpanel,#layers{position:absolute;top:60px;bottom:84px;width:286px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#catpanel{left:12px}
+#layers{left:310px;width:250px}
+#catpanel[hidden],#layers[hidden]{display:none}
+.caphead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--glass-brd)}
+.caphead strong{font:600 15px var(--display)}
+.capx{border:1px solid var(--glass-brd);background:transparent;color:var(--ink);width:30px;height:30px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.capx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.capx[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#catpanel .pane,#layers .pane{overflow:auto;padding:12px}
+.cat button,.import .btn,.mtabs button,#varpop{background:rgba(255,255,255,.7)}
+/* top-bar section buttons */
+#secs{display:flex;gap:4px;margin-left:10px}
+#secs button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#cfd8e2;border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:600;font-size:13px}
+#secs button[aria-pressed="true"]{background:#fff;color:#001D34;border-color:#fff}
+#secs[hidden]{display:none}
+/* acoustic marker on products + layer rows */
+.acbadge{position:absolute;top:4px;left:4px;display:inline-flex;align-items:center;gap:2px;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:1px 6px 1px 4px;font-size:10px;font-weight:700}
+.acbadge svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* layers list */
+.lyrgrp{font:600 12px var(--display);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}
+.lyrgrp:first-child{margin-top:0}
+.lyr{display:flex;align-items:center;gap:8px;width:100%;border:1px solid var(--glass-brd);background:rgba(255,255,255,.55);border-radius:8px;padding:7px 9px;margin-bottom:5px;cursor:pointer;text-align:left}
+.lyr:hover{border-color:var(--accent)}
+.lyr[aria-current="true"]{background:var(--soft);border-color:var(--accent)}
+.lyr .lname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.lyr .lac{color:var(--accent);flex:none;display:inline-flex}
+.lyr .lac svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2}
+/* scrub slider */
+#scrub{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;width:min(520px,calc(100% - 320px));padding:12px 18px 14px;border-radius:16px;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#scrub[hidden]{display:none}
+#scrub-track{position:relative;height:28px;display:flex;align-items:center}
+#scrub-track:before{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:rgba(120,130,140,.35)}
+#scrub-fill{position:absolute;left:0;height:4px;border-radius:2px;background:var(--accent);width:0}
+#scrub-dots{position:absolute;left:0;right:0;height:28px}
+#scrub-dots .dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);transform:translate(-50%,-50%)}
+#scrub-dots .dot b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+#scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+#scrub-knob:active{cursor:grabbing}
+#scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+@media (max-width:820px){.side{width:84%}#catpanel{width:calc(100% - 24px)}#layers{display:none!important}#scrub{width:calc(100% - 24px)}}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -376,7 +437,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 
 /* ---------- state: one room, several named applications (layouts) ---------- */
 function defRoom(){return{w:6000,d:4500,h:2800,walls:{A:'hard',B:'facade',C:'glass',D:'hard'},door:{wall:'C',pos:1000,w:1000,h:2100},display:{wall:'A',ratio:'16:9',w:1880,x:3000,y:1400}}}
-var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curCat='furniture',dispAlarm=false;
+var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curMount='floor',section='room',dispAlarm=false,scrubbing=false,scrubSeg=null,scrubT=0;
 function load(s){
   var room=s&&s.room&&s.room.walls&&s.room.door&&s.room.display?s.room:defRoom(),d=room.display;
   if(d.size!=null){if(!d.size)d.wall='none';d.w=d.size?presetW(d.size):1880;d.ratio='16:9';delete d.size}
@@ -469,11 +530,11 @@ function makeMesh(it){var g=new THREE.Group();it._obj.position.y=it.mount==='cei
 /* half footprint of a floor or ceiling item at its current angle */
 function half(it){var s=it._size||{x:0,z:0},a=it.rot*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a));return{x:(c*s.x+n*s.z)/2,z:(n*s.x+c*s.z)/2}}
 function clampItem(it){var W=R.w/1000,D=R.d/1000,H=R.h/1000,sz=it._size||{x:0,y:0,z:0};
-  if(it.mount==='wall'){if(!WD[it.wall])it.wall='A';var L=WD[it.wall].L;it.u=clamp(it.u,sz.x/2,L-sz.x/2);it.v=clamp(it.v,sz.y/2,H-sz.y/2)}
+  if(it.mount==='wall'){if(!WD[it.wall])it.wall='A';var L=WD[it.wall].L;it.u=clamp(it.u,sz.x/2,L-sz.x/2);it.v=clamp(it.v,sz.y/2,H-sz.y/2);it.rot=((((it.rot||0)%360)+360)%360)}
   else{it.rot=((it.rot%360)+360)%360;var h=half(it);it.x=clamp(it.x,-W/2+h.x,W/2-h.x);it.z=clamp(it.z,-D/2+h.z,D/2-h.z);
     if(it.mount==='ceiling'){var mx=Math.max(0,Math.round((H-sz.y)*1000));if(it.drop>mx||it.drop<0){it.drop=clamp(it.drop,0,mx);it._obj.position.y=-it.drop/1000}}}}
 function placeItem(it){var g=it._mesh;
-  if(it.mount==='wall'){wallG[it.wall].add(g);g.position.set(it.u,it.v,0);g.rotation.y=0}
+  if(it.mount==='wall'){wallG[it.wall].add(g);g.position.set(it.u,it.v,0);g.rotation.y=0;g.rotation.z=(it.rot||0)*Math.PI/180}
   else{itemsG.add(g);g.position.set(it.x,it.mount==='ceiling'?R.h/1000:0,it.z);g.rotation.y=it.rot*Math.PI/180}}
 function show(it){if(it._ghost)return;if(!it._mesh)makeMesh(it);clampItem(it);placeItem(it)}
 function rebuildItem(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh);it._mesh=null;show(it);refreshSel()}
@@ -489,13 +550,13 @@ function copyOf(it){var o=data(it);o.id=nextId++;o._obj=it._obj.clone();return o
 function addFromLib(i){var L=LIB[i],n=S.items.length%5,it={id:nextId++,mid:nextMid++,name:L.name,mount:L.mount,scale:L.scale,_obj:L.obj.clone()};if(L.key)it.lib=L.key;if(L.vfile)it.variant=L.vfile;
   if(L.mount==='wall'){var vis=['A','B','C','D'].filter(function(k){return wallG[k].visible});it.wall=vis.filter(function(k){return R.walls[k]==='hard'})[0]||vis[0]||'A';it.u=WD[it.wall].L/2+(n-2)*.15;it.v=1.4}
   else{it.x=(n-2)*.3;it.z=(n-2)*.3;it.rot=0;if(L.mount==='ceiling')it.drop=300}
-  S.items.push(it);show(it);setSel([it.id]);commit()}
+  if(L.mount==='wall')it.rot=0;S.items.push(it);show(it);setSel([it.id]);if(!$('layers').hidden)renderLayers();commit();askAllApps(it)}
 function prepModel(name,m,o,key,scale,catg){o.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(o);if(bb.isEmpty())return -1;
   var c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
   o.position.x-=c.x;o.position.z-=m==='wall'?bb.min.z:c.z;o.position.y-=m==='wall'?c.y:(m==='ceiling'?bb.max.y:bb.min.y);
   var w=new THREE.Group();w.add(o);var sc=scale>0?scale:(Math.max(sz.x,sz.y,sz.z)>30?.001:1);
   LIB.push({name:name,mount:m,cat:catg||'furniture',obj:w,scale:sc,key:key||null,dim:Math.round(sz.x*sc*1000)+' × '+Math.round(sz.z*sc*1000)+' × '+Math.round(sz.y*sc*1000)});return LIB.length-1}
-function addModel(name,m,o){var i=prepModel(name,m,o,null,0,curCat);if(i<0)return null;renderCat();addFromLib(i);return LIB[i].scale}
+function addModel(name,m,o){var i=prepModel(name,m,o,null,0,'furniture');if(i<0)return null;renderCat();addFromLib(i);return LIB[i].scale}
 function catEntry(key){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].key===key)return CATALOG[i];return null}
 /* fetch a built-in product model once, then reuse it */
 function variantOf(c,vf){if(!c.variants)return null;for(var i=0;i<c.variants.length;i++)if(c.variants[i].file===vf)return c.variants[i];return c.variants[0]}
@@ -531,7 +592,7 @@ function buildRing(){clearG(ringG);var it=sel();if(!it||it.mount==='wall'){ringG
   ringHandle=new THREE.Mesh(new THREE.SphereGeometry(.085,20,14),rmat());ringHandle.position.set(0,0,r);ringHandle.renderOrder=31;ringG.add(ringHandle);
   ringPick=new THREE.Mesh(new THREE.RingGeometry(r-.13,r+.13,48),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));ringPick.rotation.x=-Math.PI/2;ringG.add(ringPick);
   ringG.visible=true}
-function refreshSel(){selIds=selIds.filter(byId);outlines.forEach(function(o){scene.remove(o.h);o.h.geometry.dispose();o.h.material.dispose()});
+function refreshSel(){selIds=selIds.filter(byId);if(!$('layers').hidden)renderLayers();outlines.forEach(function(o){scene.remove(o.h);o.h.geometry.dispose();o.h.material.dispose()});
   outlines=selItems().map(function(it){var h=new THREE.BoxHelper(it._mesh,accent.getHex());h.material.depthTest=false;h.renderOrder=20;scene.add(h);return{h:h,it:it}});
   buildRing();renderInspector()}
 function setSel(ids){selIds=ids;refreshSel()}
@@ -539,16 +600,16 @@ function setSel(ids){selIds=ids;refreshSel()}
 /* ---------- inspector ---------- */
 var insp=$('insp'),MOUNT={floor:'Floor',wall:'Wall',ceiling:'Ceiling'};
 function num(f,lab,val,step){return '<label class="f" for="i-'+f+'">'+lab+'<input id="i-'+f+'" data-f="'+f+'" type="number" step="'+(step||50)+'" value="'+val+'"></label>'}
-function vals(it){var o={scale:it.scale};if(it.mount==='wall'){o.u=Math.round(it.u*1000);o.v=Math.round(it.v*1000);return o}
+function vals(it){var o={scale:it.scale};if(it.mount==='wall'){o.u=Math.round(it.u*1000);o.v=Math.round(it.v*1000);o.rot=Math.round((it.rot||0)*10)/10;return o}
   o.x=Math.round(it.x*1000+R.w/2);o.z=Math.round(it.z*1000+R.d/2);o.rot=Math.round(it.rot*10)/10;if(it.mount==='ceiling')o.drop=Math.round(it.drop);return o}
 function renderInspector(){var list=selItems();if(!list.length){insp.hidden=true;return}insp.hidden=false;var h;
   if(list.length>1){h='<div class="ih"><strong>'+list.length+' items selected</strong><span class="tag">Group</span></div>'}
   else{var it=list[0],v=vals(it),vc=it.lib?catEntry(it.lib):null,hasV=vc&&vc.variants&&vc.variants.length>1,nvl=hasV?vc.variants[(vc.variants.indexOf(variantOf(vc,it.variant))+1)%vc.variants.length].label:'';
     h='<div class="ih"><strong>'+esc((vc?vc.name:it.name))+'</strong>'+(hasV?'<button class="vswap" data-a="vswap" title="Switch to '+esc(nvl)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'+esc(nvl)+'</button>':'<span class="tag">'+MOUNT[it.mount]+'</span>')+'</div><div class="grid2">';
-    if(it.mount==='wall')h+='<label class="f" for="i-wall">On wall<select id="i-wall" data-f="wall">'+['A','B','C','D'].map(function(k){return '<option'+(k===it.wall?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>'+num('u','Centre from left corner',v.u)+num('v','Centre height',v.v);
+    if(it.mount==='wall')h+='<label class="f" for="i-wall">On wall<select id="i-wall" data-f="wall">'+['A','B','C','D'].map(function(k){return '<option'+(k===it.wall?' selected':'')+'>'+k+'</option>'}).join('')+'</select></label>'+num('u','Centre from left corner',v.u)+num('v','Centre height',v.v)+num('rot','Angle, degrees',v.rot,5);
     else{h+=num('x','Centre from wall D',v.x)+num('z','Centre from wall A',v.z)+num('rot','Angle, degrees',v.rot,5);if(it.mount==='ceiling')h+=num('drop','Drop below ceiling',v.drop)}
     h+=num('scale','Scale factor',v.scale,.01)+'</div>'}
-  h+='<div class="acts">'+(list.length===1&&list[0].mount!=='wall'?'<button class="btn" data-a="l">−15°</button><button class="btn" data-a="r">+15°</button>':'')+'<button class="btn" data-a="dup">Duplicate</button><button class="btn dng" data-a="del">Delete</button></div>';
+  h+='<div class="acts">'+(list.length===1?'<button class="btn" data-a="l">−15°</button><button class="btn" data-a="r">+15°</button>':'')+'<button class="btn" data-a="dup">Duplicate</button><button class="btn dng" data-a="del">Delete</button></div>';
   insp.innerHTML=h}
 function syncInspector(){var it=sel();if(!it)return;var v=vals(it);for(var k in v){var e=$('i-'+k);if(e&&document.activeElement!==e)e.value=v[k]}var w=$('i-wall');if(w)w.value=it.wall}
 insp.addEventListener('change',function(e){var f=e.target.dataset.f,it=sel();if(!f||!it)return;var v=f==='wall'?e.target.value:parseFloat(e.target.value);if(f!=='wall'&&!isFinite(v))return;
@@ -581,7 +642,7 @@ function startMove(L){var movers;
   else{movers=selItems().filter(function(i){return i.mount!=='wall'});var q=planePoint(dragY(L))||{x:L.x,z:L.z};
     drag={mode:'move',lead:L,p0:q,st:movers.map(function(i){return{it:i,x:i.x,z:i.z}})}}
   controls.enabled=false;view.style.cursor='grabbing'}
-view.addEventListener('pointerdown',function(e){if(e.button!==0)return;if(playing)return;setRay(e);var it=sel(),multi=e.shiftKey||e.ctrlKey||e.metaKey||multiMode;
+view.addEventListener('pointerdown',function(e){if(e.button!==0)return;if(scrubbing)return;setRay(e);var it=sel(),multi=e.shiftKey||e.ctrlKey||e.metaKey||multiMode;
   if(it&&ringG.visible&&!multi){if(ray.intersectObjects([ringPick,ringHandle],false).length){var p=planePoint(0);if(p){drag={mode:'rot',lead:it,a0:Math.atan2(p.x-it.x,p.z-it.z),r0:it.rot};controls.enabled=false;return}}}
   var hit=pickItem();
   if(hit){var has=selIds.indexOf(hit.id)>=0;
@@ -651,12 +712,14 @@ function thumb(obj){try{if(!tR){tR=new THREE.WebGLRenderer({antialias:true,alpha
       tS=new THREE.Scene();tS.add(new THREE.HemisphereLight(0xffffff,0x9aa3ab,.9));var d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(2,4,3);tS.add(d);tC=new THREE.PerspectiveCamera(30,1,.001,5000)}
     var o=obj.clone();tS.add(o);o.updateMatrixWorld(true);var bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),r=bb.getSize(new THREE.Vector3()).length()/2||1;
     tC.position.set(c.x+r*2.1,c.y+r*1.6,c.z+r*2.9);tC.lookAt(c);tR.render(tS,tC);tS.remove(o);return tR.domElement.toDataURL('image/png')}catch(e){return''}}
-function tile(attr,name,catg,img,opt){return '<button '+attr+' title="'+esc(name)+'">'+(opt?'<span class="optbadge" aria-hidden="true">+</span>':'')+'<span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
-function renderCat(){var own=LIB.map(function(L,i){return !L.key&&L.cat===curCat?tile('data-i="'+i+'"',L.name,L.cat,L.imgicon):''}).join('');
-  $('cat').innerHTML=own||'<p class="note">None yet</p>';
-  var bl=CATALOG.filter(function(c){return c.category===curCat}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'')}).join('');
-  $('cat-built').innerHTML=bl||'<p class="note">None yet</p>';
-  Array.prototype.forEach.call($('mtabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===curCat)})}
+function acSVG(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 6v12M12 4v16M16 7v10M20 10v4"/></svg>'}
+function tile(attr,name,catg,img,opt,ac){return '<button '+attr+' title="'+esc(name)+(ac?' (acoustic)':'')+'">'+(ac?'<span class="acbadge">'+acSVG()+'Ac</span>':'')+(opt?'<span class="optbadge" aria-hidden="true">+</span>':'')+'<span class="thumb">'+(img?'<img alt="" src="'+esc(img)+'">':(GLYPH[catg]||GLYPH.furniture))+'</span><b>'+esc(name)+'</b></button>'}
+function renderCat(){var acOnly=section==='acoustics';function okc(c){return !acOnly||c==='acoustics'}
+  var own=LIB.map(function(L,i){return(!L.key&&L.mount===curMount&&okc(L.cat))?tile('data-i="'+i+'"',L.name,L.cat,L.imgicon,false,L.cat==='acoustics'):''}).join('');
+  $('cat').innerHTML=own||'<p class="note" style="margin:0">None yet</p>';
+  var bl=CATALOG.filter(function(c){return c.mount===curMount&&okc(c.category)}).map(function(c){return tile('data-k="'+esc(c.key)+'"',c.name,c.category,c.icon?esc(c.icon):'',false,c.category==='acoustics')}).join('');
+  $('cat-built').innerHTML=bl||'<p class="note" style="margin:0">None here</p>';
+  Array.prototype.forEach.call($('mtabs').children,function(b){b.setAttribute('aria-pressed',b.dataset.m===curMount)})}
 function placeBuilt(b,key,vfile){b.disabled=true;loadBuilt(key,vfile).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})}
 function openVariants(b,c){var vp=$('varpop');vp.innerHTML='<b>'+esc(c.name)+'</b>'+c.variants.map(function(v,j){return '<button class="btn" data-vf="'+esc(v.file)+'" data-j="'+j+'">'+esc(v.label)+'</button>'}).join('');
   var pane=$('p-furn'),pr=pane.getBoundingClientRect(),br=b.getBoundingClientRect();vp.hidden=false;var w=vp.offsetWidth;
@@ -667,10 +730,20 @@ $('cat-built').addEventListener('click',function(e){var b=e.target.closest('butt
   if(c&&c.variants&&c.variants.length){placeBuilt(b,c.key,c.variants[0].file);return}
   b.disabled=true;
   loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})});
-$('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curCat=b.dataset.c;renderCat()}});
+$('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curMount=b.dataset.m;renderCat()}});
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
-function tab(room){$('tab-room').setAttribute('aria-selected',room);$('tab-furn').setAttribute('aria-selected',!room);$('p-room').hidden=!room;$('p-furn').hidden=room}
-$('tab-room').addEventListener('click',function(){tab(true)});$('tab-furn').addEventListener('click',function(){tab(false)});
+function setSection(n){section=n;document.body.setAttribute('data-sec',n);
+  Array.prototype.forEach.call($('secs').children,function(b){b.setAttribute('aria-pressed',b.dataset.sec===n)});
+  var cat=n!=='room';$('catpanel').hidden=!cat;if(!cat){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
+  $('captitle').textContent=n==='acoustics'?'Acoustics':'Add objects';if(cat)renderCat()}
+$('secs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setSection(b.dataset.sec)});
+$('layers-toggle').addEventListener('click',function(){var o=$('layers').hidden;$('layers').hidden=!o;this.setAttribute('aria-pressed',String(o));if(o)renderLayers()});
+$('layers-close').addEventListener('click',function(){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')});
+function renderLayers(){if($('layers').hidden)return;var groups={floor:[],wall:[],ceiling:[]};S.items.forEach(function(it){(groups[it.mount]||groups.floor).push(it)});
+  var html='';['floor','wall','ceiling'].forEach(function(m){if(!groups[m].length)return;html+='<div class="lyrgrp">'+MOUNT[m]+'</div>'+groups[m].map(function(it){var c=it.lib?catEntry(it.lib):null,ac=((c?c.category:it.cat)==='acoustics');
+    return '<button class="lyr" data-id="'+it.id+'" aria-current="'+(selIds.indexOf(it.id)>=0)+'"><span class="lname">'+esc(it.name||'Model')+'</span>'+(ac?'<span class="lac" title="Acoustic">'+acSVG()+'</span>':'')+'</button>'}).join('')});
+  $('layerlist').innerHTML=html||'<p class="note" style="margin:0">No objects yet</p>'}
+$('layerlist').addEventListener('click',function(e){var b=e.target.closest('.lyr');if(b){setSel([+b.dataset.id]);renderLayers()}});
 var msgT;function msg(t){var m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(function(){m.hidden=true},7000)}
 $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call(e.target.files),m=$('imp-mount').value;e.target.value='';fs.forEach(function(f){
   if(!/\.glb$/i.test(f.name)){msg(f.name+' is not a .glb file. In SketchUp use File, Export, 3D Model and choose glTF binary (.glb).');return}
@@ -682,12 +755,15 @@ $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call
 /* ---------- applications: named layouts of the same room ---------- */
 var pop=$('app-pop'),popMode=null;
 function renderApps(){$('apps').innerHTML=S.apps.map(function(a,i){var on=i===S.cur;
-  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'+(S.apps.length>1?'<button class="btn" id="app-play" aria-pressed="'+playing+'" title="Play through applications">'+(playing?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>Stop':'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play')+'</button>':'')}
+  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'}
 function closePop(){pop.hidden=true;popMode=null}
 function openPop(mode){popMode=mode;pop.hidden=false;$('app-pop-t').textContent=mode==='add'?'New application':'Edit application';
   $('app-name').value=mode==='add'?'Application '+(S.apps.length+1):S.apps[S.cur].name;$('app-copy-row').hidden=mode!=='add';$('app-copy').checked=true;
   $('app-del').hidden=mode==='add'||S.apps.length<2;$('app-ok').textContent=mode==='add'?'Add':'Save';$('app-name').focus();$('app-name').select()}
-function goApp(i,quiet){detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet)renderApps()}
+function goApp(i,quiet){detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet){renderApps();renderScrub()}if(!$('layers').hidden)renderLayers()}
+function askAllApps(it){if(S.apps.length<2)return;
+  modal('<h2>Show in all settings?</h2><p class="note" style="margin:0">Add this '+esc(it.name||'object')+' to every application, or keep it only in this one?</p><div class="acts"><button class="btn pri" id="aa-yes">All settings</button><button class="btn" data-x="1">Only this one</button></div>');
+  $('aa-yes').addEventListener('click',function(){S.apps.forEach(function(a){if(a===S.apps[S.cur])return;a.items.push(copyOf(it))});closeModal();renderScrub();commit()})}
 /* ----- morph play: animate the room from one application's layout to the next ----- */
 function sig(x){return (x.lib||'u')+'|'+(x.variant||'')+'|'+x.mount+'|'+(x.mount==='wall'?(x.wall||''):'')}
 function pairItems(from,to){var pairs=[],used={},fOnly=[],tOnly=[],toByMid={};
@@ -698,33 +774,44 @@ function pairItems(from,to){var pairs=[],used={},fOnly=[],tOnly=[],toByMid={};
   to.forEach(function(t){if(!used[t.id])tOnly.push(t)});return{pairs:pairs,fOnly:fOnly,tOnly:tOnly}}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function angLerp(a,b,t){var d=((b-a)%360+540)%360-180;return a+d*t}
-function setItemMesh(it,o){ /* o:{x,z,rot} floor/ceiling, or {u,v} wall */
-  var g=it._mesh;if(!g)return;
-  if(it.mount==='wall'){g.position.set(o.u,o.v,0)}else{g.position.set(o.x,it.mount==='ceiling'?R.h/1000:0,o.z);g.rotation.y=o.rot*Math.PI/180}}
-function stopMorph(){playing=false;if(playRAF)cancelAnimationFrame(playRAF);clearTimeout(playTO);playRAF=0;playTO=0;morphActors.forEach(function(m){if(m.parent)m.parent.remove(m)});morphActors=[];goApp(S.cur);}
-var morphActors=[];
-function morphStep(toIdx,dur,done){var from=S.apps[S.cur],to=S.apps[toIdx],P=pairItems(from.items,to.items);
-  // spawn fade-in actors for items only in target (clone of their saved mesh), scaled from 0
-  morphActors=[];P.tOnly.forEach(function(t){if(!t._obj)return;var it={mount:t.mount,wall:t.wall,scale:t.scale,_obj:t._obj.clone(),mid:-1};var g=makeMesh(it);
-    (t.mount==='wall'?wallG[t.wall]:itemsG).add(g);setItemMesh(it,t.mount==='wall'?{u:t.u,v:t.v}:{x:t.x,z:t.z,rot:t.rot});g.userData.full=t.scale||1;g.scale.setScalar(g.userData.full*.0001);morphActors.push(g)});
-  var start=null;
-  function frame(ts){if(!playing){return}if(start==null)start=ts;var k=Math.min(1,(ts-start)/dur),e=ease(k);
-    P.pairs.forEach(function(pr){var f=pr[0],t=pr[1];if(!f._mesh)return;
-      if(f.mount==='wall')setItemMesh(f,{u:f.u+(t.u-f.u)*e,v:f.v+(t.v-f.v)*e});
-      else setItemMesh(f,{x:f.x+(t.x-f.x)*e,z:f.z+(t.z-f.z)*e,rot:angLerp(f.rot,t.rot,e)})});
-    P.fOnly.forEach(function(f){if(f._mesh){var s=Math.max(.001,1-e);f._mesh.scale.setScalar((f.scale||1)*s)}});
-    morphActors.forEach(function(g){g.scale.setScalar(Math.max(.0001,g.userData.full*e))});
-    if(k<1&&playing){playRAF=requestAnimationFrame(frame)}else{morphActors.forEach(function(m){if(m.parent)m.parent.remove(m)});morphActors=[];if(playing){goApp(toIdx,true);done&&done()}}}
-  playRAF=requestAnimationFrame(frame)}
-function playNext(){if(!playing)return;if(playIdx>=playSeq.length){stopMorph();return}var tgt=playSeq[playIdx++];morphStep(tgt,2000,function(){if(playing)playTO=setTimeout(playNext,700)})}
-function startMorph(){if(S.apps.length<2)return;playing=true;setSel([]);closePop();$('varpop').hidden=true;goApp(0,true);
-  playSeq=[];for(var i=1;i<S.apps.length;i++)playSeq.push(i);playSeq.push(0);playIdx=0;renderApps();playTO=setTimeout(playNext,400)}
+function setItemMesh(it,o){var g=it._mesh;if(!g)return;
+  if(it.mount==='wall'){g.position.set(o.u,o.v,0);g.rotation.z=(o.rot||0)*Math.PI/180}
+  else{g.position.set(o.x,it.mount==='ceiling'?R.h/1000:0,o.z);g.rotation.y=o.rot*Math.PI/180}}
+function clearSeg(){if(scrubSeg){scrubSeg.actors.forEach(function(a){if(a.g.parent)a.g.parent.remove(a.g)});scrubSeg=null}}
+function enterSeg(i){clearSeg();var from=S.apps[i],to=S.apps[i+1],P=pairItems(from.items,to.items),actors=[];
+  P.tOnly.forEach(function(t){if(!t._obj)return;var it={mount:t.mount,wall:t.wall,scale:t.scale,_obj:t._obj.clone()};var g=makeMesh(it);
+    (t.mount==='wall'?wallG[t.wall]:itemsG).add(g);setItemMesh(it,t.mount==='wall'?{u:t.u,v:t.v,rot:t.rot}:{x:t.x,z:t.z,rot:t.rot});
+    g.userData.full=t.scale||1;g.scale.setScalar(g.userData.full*.0001);actors.push({g:g,base:g.userData.full})});
+  scrubSeg={i:i,P:P,actors:actors}}
+function applyFrac(e){if(!scrubSeg)return;var P=scrubSeg.P;
+  P.pairs.forEach(function(pr){var f=pr[0],t=pr[1];if(!f._mesh)return;
+    if(f.mount==='wall')setItemMesh(f,{u:f.u+(t.u-f.u)*e,v:f.v+(t.v-f.v)*e,rot:angLerp(f.rot||0,t.rot||0,e)});
+    else setItemMesh(f,{x:f.x+(t.x-f.x)*e,z:f.z+(t.z-f.z)*e,rot:angLerp(f.rot||0,t.rot||0,e)})});
+  P.fOnly.forEach(function(f){if(f._mesh)f._mesh.scale.setScalar((f.scale||1)*Math.max(.0001,1-e))});
+  scrubSeg.actors.forEach(function(a){a.g.scale.setScalar(Math.max(.0001,a.base*e))})}
+function scrub(t){var n=S.apps.length;if(n<2)return;t=clamp(t,0,n-1);var i=Math.min(Math.floor(t+1e-6),n-2),frac=t-i;
+  if(!scrubSeg||scrubSeg.i!==i){if(S.cur!==i)goApp(i,true);enterSeg(i)}applyFrac(frac);scrubT=t;setScrubUI(t)}
+function scrubSettle(){var n=S.apps.length,near=clamp(Math.round(scrubT),0,n-1);clearSeg();scrubbing=false;goApp(near,false);scrubT=near;setScrubUI(near);commit()}
+/* bottom scrub slider */
+function setScrubUI(t){var n=S.apps.length;if(n<2)return;var frac=t/(n-1);
+  $('scrub-knob').style.left=(frac*100)+'%';$('scrub-fill').style.width=(frac*100)+'%';
+  var near=clamp(Math.round(t),0,n-1);$('scrub-label').textContent=(Math.abs(t-near)<.02?S.apps[near].name:'Morphing '+S.apps[Math.floor(t)].name+' \u2192 '+S.apps[Math.min(n-1,Math.floor(t)+1)].name)}
+function renderScrub(){var n=S.apps.length,show=n>1&&!document.querySelector('.app').hidden;$('scrub').hidden=!show;if(!show){clearSeg();scrubbing=false;return}
+  var dc=$('scrub-dots');dc.innerHTML='';for(var i=0;i<n;i++){var d=document.createElement('div');d.className='dot';d.style.left=(i/(n-1)*100)+'%';d.dataset.i=i;
+    var b=document.createElement('b');b.textContent=S.apps[i].name;d.appendChild(b);dc.appendChild(d)}
+  if(scrubT>n-1)scrubT=S.cur;setScrubUI(scrubbing?scrubT:S.cur)}
+function scrubXToT(clientX){var tr=$('scrub-track'),r=tr.getBoundingClientRect(),n=S.apps.length;return clamp((clientX-r.left)/r.width,0,1)*(n-1)}
+(function(){var k=$('scrub-knob'),tr=$('scrub-track');
+  function down(e){if(S.apps.length<2)return;e.preventDefault();scrubbing=true;setSel([]);scrub(scrubXToT(e.clientX!=null?e.clientX:(e.touches&&e.touches[0].clientX)));
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
+  function move(e){if(scrubbing)scrub(scrubXToT(e.clientX))}
+  function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(scrubbing)scrubSettle()}
+  k.addEventListener('pointerdown',down);tr.addEventListener('pointerdown',function(e){if(e.target===k)return;down(e)});
+  $('scrub-dots').addEventListener('click',function(e){var d=e.target.closest('.dot');if(d){var i=+d.dataset.i;scrubbing=false;clearSeg();goApp(i,false);scrubT=i;setScrubUI(i)}})})();
 
 $('apps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.id==='app-play'){if(playing)stopMorph();else startMorph();renderApps();return}
-  if(playing)return;
   if(b.id==='app-add')openPop('add');else if(b.dataset.e)openPop('edit');
-  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){if(playing)stopMorph();closePop();goApp(+b.dataset.i);commit()}});
+  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){closePop();goApp(+b.dataset.i);commit()}});
 pop.addEventListener('submit',function(e){e.preventDefault();var name=$('app-name').value.trim().slice(0,40);if(!name){$('app-name').focus();return}
   if(popMode==='add'){S.apps.push({name:name,items:$('app-copy').checked?S.items.map(copyOf):[]});goApp(S.apps.length-1)}
   else{S.apps[S.cur].name=name;renderApps()}
@@ -773,14 +860,14 @@ function restoreSaved(g){var jobs=[];
   return Promise.all(jobs)}
 
 /* ---------- server, sign-in, projects ---------- */
-var me=null,authMode='in',nextMid=1,playing=false,playRAF=0,playTO=0,playSeq=[],playIdx=0;
+var me=null,authMode='in',nextMid=1;
 function api(a,body){var o={credentials:'same-origin'};if(body){o.method='POST';o.headers={'content-type':'application/json'};o.body=JSON.stringify(body)}
   return fetch('/api?a='+a,o).catch(function(){throw new Error('Could not reach the server. Check your connection and try again.')}).then(function(r){
     return r.json().catch(function(){return{error:'The server did not answer properly. Please try again.'}}).then(function(j){if(!r.ok||j.error){var e=new Error(j.error||'The request failed.');e.status=r.status;throw e}return j})})}
 function screen(n){['boot','auth','home'].forEach(function(id){$(id).hidden=id!==n});document.querySelector('.app').hidden=n!=='plan';
   var bar=n==='home'||n==='plan';$('top').hidden=!bar;document.body.classList.toggle('has-top',bar);$('save-now').disabled=n!=='plan';$('share-now').disabled=!(n==='plan'&&curProj&&curProj.mine&&me&&me.haworth);$('me-menu').hidden=true;
   if(n!=='plan'){$('pname').textContent='';setSave('')}
-  if(n==='plan')resize();if(n==='auth'){me=null;$('au-pass').value='';$('au-pass2').value='';$('au-name').value='';setAuthMode('in')}}
+  $('secs').hidden=n!=='plan';if(n==='plan'){resize();renderScrub()}else $('scrub').hidden=true;if(n==='auth'){me=null;$('au-pass').value='';$('au-pass2').value='';$('au-name').value='';setAuthMode('in')}}
 function showErr(id,t){var e=$(id);e.textContent=t||'';e.hidden=!t}
 function setAuthMode(m){authMode=m;var up=m==='up';$('au-name').hidden=!up;$('au-pass2').hidden=!up;$('au-go').textContent=up?'Create account':'Click to login';$('au-switch').textContent=up?'Back to login':'Sign up';
   $('au-pass').autocomplete=up?'new-password':'current-password';$('au-pass').placeholder=up?'Choose a 6-digit passcode':'Enter your passcode';showErr('au-err','')}
@@ -837,10 +924,10 @@ $('plist').addEventListener('click',function(e){var b=e.target.closest('button')
   else if(b.dataset.d){modal('<h2>Delete "'+esc(nm)+'"?</h2><p class="note" style="margin:0">This cannot be undone.</p><p class="err" id="m-err" role="alert" hidden></p><div class="acts"><button class="btn dng" id="m-del">Delete project</button><button class="btn" data-x="1">Cancel</button></div>');
     $('m-del').addEventListener('click',function(){api('remove',{id:+b.dataset.d}).then(function(){closeModal();goHome()},function(er){showErr('m-err',er.message)})})}});
 function openProject(id){return api('open',{id:id}).then(function(j){curProj=j.project;var g=++gen;S.apps.forEach(function(a){detach(a.items)});
-  load(j.project.data);selIds=[];dispAlarm=false;dirty=false;restoring=true;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();tab(true);
-  screen('plan');$('pname').textContent=j.project.name+(j.project.mine?'':' · shared by '+j.project.ownerName);setSave('Saved');cam3d();
+  load(j.project.data);selIds=[];dispAlarm=false;dirty=false;restoring=true;closePop();syncRoomPanel();buildRoom();refreshSel();renderApps();setSection('room');
+  screen('plan');$('pname').textContent=j.project.name+(j.project.mine?'':' · shared by '+j.project.ownerName);setSave('Saved');cam3d();scrubT=S.cur;renderScrub();
   catalogReady.then(function(){return restoreSaved(g)}).then(function(){if(g!==gen)return;restoring=false;hist=[snap()];redoS=[];updUndo()})})}
-$('go-home').addEventListener('click',function(){if(playing)stopMorph();if(curProj&&!curProj.hasThumb&&S.cur===0)dirty=true;flush().then(goHome)});
+$('go-home').addEventListener('click',function(){clearSeg();scrubbing=false;if(curProj&&!curProj.hasThumb&&S.cur===0)dirty=true;flush().then(goHome)});
 window.addEventListener('pagehide',function(){if(dirty&&curProj)try{fetch('/api?a=save',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({id:curProj.id,data:serial()})})}catch(e){}});
 api('me').then(function(j){if(j.user){me=j.user;goHome()}else screen('auth')},function(e){screen('auth');showErr('au-err',e.message)});
 })();
