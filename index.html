@@ -632,7 +632,7 @@ function buildRoom(){WD=wallsDef();var W=R.w/1000,D=R.d/1000,H=R.h/1000;clearG(r
   dispRead={};
   ['A','B','C','D'].forEach(function(k){var wd=WD[k];[wallG[k],labelG[k]].forEach(function(g){g.position.set(wd.o[0],0,wd.o[1]);g.rotation.y=wd.rot});
     buildShell(k);clearG(labelG[k]);B(labelG[k],wd.L+.2,.02,.1,'#59636d',wd.L/2,.01,-.05);
-    var s=label(k+'  '+Math.round(wd.L*1000));s.position.set(wd.L/2,.2,-.55);labelG[k].add(s);labelG[k].visible=showDim});
+    var s=label(k+'  '+Math.round(wd.L*1000));s.position.set(wd.L/2,.2,-.55);labelG[k].add(s);s.visible=showDim});
   var m=Math.max(W,D);sun.position.set(m*.5,H*3+2,m*.35);sun.target.position.set(0,0,0);
   var sc=sun.shadow.camera;sc.left=sc.bottom=-m;sc.right=sc.top=m;sc.near=.5;sc.far=H*3+m*2+10;sc.updateProjectionMatrix();
   S.items.forEach(show);updateDisplayRead()}
@@ -1057,7 +1057,7 @@ function cam3d(){var W=R.w/1000,D=R.d/1000,H=R.h/1000,m=Math.max(W,D);controls.t
 $('v3d').addEventListener('click',cam3d);
 $('vtop').addEventListener('click',function(){var m=Math.max(R.w,R.d)/1000;controls.target.set(0,0,0);camera.position.set(0,m*1.75+2,.01);controls.update()});
 $('snap').addEventListener('click',function(){snapOn=!snapOn;this.setAttribute('aria-pressed',snapOn)});
-$('dim').addEventListener('click',function(){showDim=!showDim;this.setAttribute('aria-pressed',showDim);['A','B','C','D'].forEach(function(k){if(labelG[k])labelG[k].visible=showDim})});
+$('dim').addEventListener('click',function(){showDim=!showDim;this.setAttribute('aria-pressed',showDim);['A','B','C','D'].forEach(function(k){if(labelG[k])labelG[k].children.forEach(function(c){if(c.isSprite)c.visible=showDim})})});
 $('multi').addEventListener('click',function(){multiMode=!multiMode;this.setAttribute('aria-pressed',multiMode)});
 $('help').addEventListener('click',function(){var hn=$('hint');hn.hidden=!hn.hidden;this.setAttribute('aria-expanded',!hn.hidden)});
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
@@ -1087,12 +1087,16 @@ function restoreSaved(g){var jobs=[];
   S.apps.forEach(function(app){(app._saved||[]).forEach(function(sv){if(!sv||!catEntry(sv.lib))return;
     jobs.push(loadBuilt(sv.lib,sv.variant).then(function(i){if(g!==gen)return;var L=LIB[i],it={id:nextId++,mid:+sv.mid||nextMid++,name:L.name,mount:L.mount,lib:L.key,scale:+sv.scale>0?+sv.scale:L.scale,_obj:L.obj.clone()};if(L.vfile)it.variant=L.vfile;if(L.baseHX!=null){it.baseHX=L.baseHX;it.baseHZ=L.baseHZ}
       if(L.mount==='wall'){it.wall=WD[sv.wall]?sv.wall:'A';it.u=+sv.u||0;it.v=+sv.v||0}else{it.x=+sv.x||0;it.z=+sv.z||0;it.rot=+sv.rot||0;if(L.mount==='ceiling')it.drop=+sv.drop||0}
+      if(sv.cluster){it.cluster=sv.cluster;it.cgl=+sv.cgl||0;it.cgs=+sv.cgs||0;it.cdrop=+sv.cdrop||0}
       app.items.push(it);if(app.items===S.items)show(it)},
       function(){if(g!==gen)return;var gh={id:nextId++,mid:+sv.mid||nextMid++,lib:sv.lib,name:sv.name||'Model',mount:MOUNT[sv.mount]?sv.mount:'floor',scale:+sv.scale>0?+sv.scale:1,_ghost:true};
         if(sv.variant)gh.variant=sv.variant;
         if(gh.mount==='wall'){gh.wall=WD[sv.wall]?sv.wall:'A';gh.u=+sv.u||0;gh.v=+sv.v||0}else{gh.x=+sv.x||0;gh.z=+sv.z||0;gh.rot=+sv.rot||0;gh.drop=+sv.drop||0}
+        if(sv.cluster){gh.cluster=sv.cluster;gh.cgl=+sv.cgl||0;gh.cgs=+sv.cgs||0;gh.cdrop=+sv.cdrop||0}
         app.items.push(gh)}))});app._saved=null});
-  return Promise.all(jobs)}
+  return Promise.all(jobs).then(migrateTents)}
+/* legacy BuzziTent tiles saved before clustering: group each app's loose tiles into one cluster */
+function migrateTents(){var changed=false;S.apps.forEach(function(app){var loose=app.items.filter(function(x){return x.lib==='buzzitent'&&!x.cluster});if(loose.length){var cid='t'+(nextMid++);loose.forEach(function(t){t.cluster=cid;if(t.cgl==null)t.cgl=100;if(t.cgs==null)t.cgs=100;if(t.cdrop==null)t.cdrop=Math.round(+t.drop||0)});changed=true}});if(changed&&typeof persist==='function')persist()}
 
 /* ---------- server, sign-in, projects ---------- */
 var me=null,authMode='in',nextMid=1;
