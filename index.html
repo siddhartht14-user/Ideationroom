@@ -689,13 +689,13 @@ function openTentCfg(c){setSel([]);loadBuilt(c.key).then(function(i){var L=LIB[i
     function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
 function tentDims(){var gl=+$('tent-gl').value,gs=+$('tent-gs').value,H=R.h,tileY=1081;
   var drop=clamp(+$('tent-drop').value||0,0,Math.max(0,Math.round(H-tileY-20)));$('tent-drop').value=drop;
-  var availX=(R.w-200)/1000,availZ=(R.d-200)/1000,pxX=tentTileZ+gs/1000,pxZ=tentTileX+gl/1000; /* tileZ=short(950) across X with short gap; tileX=long(1400) across Z with long gap */
-  var nX=Math.max(1,Math.floor((availX+gs/1000)/pxX)),nZ=Math.max(1,Math.floor((availZ+gl/1000)/pxZ));
+  var availX=(R.w-200)/1000,availZ=(R.d-200)/1000,pxX=tentTileX+gl/1000,pxZ=tentTileZ+gs/1000;
+  var nX=Math.max(1,Math.floor((availX+gl/1000)/pxX)),nZ=Math.max(1,Math.floor((availZ+gs/1000)/pxZ));
   return{gl:gl,gs:gs,drop:drop,nX:nX,nZ:nZ,pxX:pxX,pxZ:pxZ}}
 function buildTentPreview(){clearTentPreview();var L=LIB[0],li=-1;for(var k=0;k<LIB.length;k++)if(LIB[k].key==='buzzitent'){li=k;break}if(li<0)return;L=LIB[li];
-  var d=tentDims(),clW=d.nX*tentTileZ+(d.nX-1)*d.gs/1000,clD=d.nZ*tentTileX+(d.nZ-1)*d.gl/1000;
+  var d=tentDims(),clW=d.nX*tentTileX+(d.nX-1)*d.gl/1000,clD=d.nZ*tentTileZ+(d.nZ-1)*d.gs/1000;
   for(var i=0;i<d.nX;i++)for(var j=0;j<d.nZ;j++){var it={lib:'buzzitent',name:L.name,mount:'ceiling',scale:L.scale,drop:d.drop,rot:0,
-    x:-clW/2+tentTileZ/2+i*d.pxX,z:-clD/2+tentTileX/2+j*d.pxZ,_obj:L.obj.clone(),_preview:true};
+    x:-clW/2+tentTileX/2+i*d.pxX,z:-clD/2+tentTileZ/2+j*d.pxZ,_obj:L.obj.clone(),_preview:true};
     makeMesh(it);placeItem(it);tentPreview.push(it)}
   $('tent-info').textContent=d.nX*d.nZ+' tiles ('+d.nX+' \u00d7 '+d.nZ+'), centred, 100 mm clear of walls'}
 $('tent-gl').addEventListener('change',buildTentPreview);$('tent-gs').addEventListener('change',buildTentPreview);
