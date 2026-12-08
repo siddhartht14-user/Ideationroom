@@ -267,7 +267,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 </style>
 <button id="catshow" hidden title="Show objects panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h13M11 6l6 6-6 6"/></svg>View objects</button>
 <aside id="catpanel" hidden>
-  <div class="caphead"><strong id="captitle">Add objects</strong><div class="caphbtns"><button class="capx" id="layers-toggle" title="Layers" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button class="capx" id="cat-hide" title="Hide panel" aria-label="Hide objects panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
+  <div class="caphead"><strong id="captitle">Add objects</strong><div class="caphbtns"><button class="capx" id="layers-toggle" title="View layers" aria-label="View layers" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></button><button class="capx" id="cat-hide" title="Hide panel" aria-label="Hide objects panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div></div>
   <div class="pane">
     <div class="mtabs" id="mtabs">
       <button data-m="floor" aria-pressed="true">Floor</button>
@@ -362,7 +362,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
   <div class="hint" id="hint" hidden><b>Tips</b><ul><li>Click to select, drag to move</li><li>Shift-click selects several</li><li>Drag the floor ring to turn</li><li>Arrow keys nudge</li><li>Drag empty space to orbit</li></ul></div>
   <div id="insp" hidden></div>
   <div id="tentcfg" hidden>
-    <div class="caphead"><strong>BuzziTent cluster</strong><button class="capx" id="tent-close" aria-label="Close">&times;</button></div>
+    <div class="caphead"><strong id="tent-title">BuzziTent cluster</strong><button class="capx" id="tent-close" aria-label="Close">&times;</button></div>
     <div class="pane">
       <label class="f">Gap on long side (1400 mm)<select id="tent-gl"></select></label>
       <label class="f">Gap on short side<select id="tent-gs"></select></label>
@@ -452,8 +452,8 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #acbody{display:flex;flex-direction:column;gap:14px}
 .actot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .actot .card{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:10px;padding:10px 12px}
-.actot .card small{color:var(--muted);font-size:12px;display:block}
-.actot .card b{font:700 26px var(--display);display:block;margin-top:2px}
+.actot .card small{color:var(--muted);font-size:12.5px;display:block}
+.actot .card b{font:700 30px var(--display);display:block;margin-top:2px}
 .actot .card .u{color:var(--danger)}
 .actot .card .t{color:var(--accent)}
 .acdelta{font-size:12px;color:var(--muted);margin-top:2px}
@@ -487,14 +487,33 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 .acpname{font-size:11px;line-height:1.3;padding:6px 7px;color:var(--ink)}
 .acpname span{display:block;color:var(--muted);font-size:10px}
 .acpn{position:absolute;top:5px;right:5px;background:var(--ink);color:var(--bg);font:700 11px var(--display);border-radius:20px;padding:1px 7px}
+.acintel{border:1px solid var(--glass-brd);border-radius:11px;padding:12px 14px;background:rgba(255,255,255,.5)}
+.acintel .ai-h{font:700 16px var(--display);color:var(--accent);margin-bottom:7px}
+.acintel .ai-list{margin:0;padding:0 0 0 18px;list-style:disc}
+.acintel .ai-list li{font-size:13.5px;line-height:1.5;color:var(--ink);margin-bottom:5px}
+.acintel .ai-bm{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--glass-brd);font-size:13px;color:var(--muted)}
+.acintel .ai-bm b{font:700 13px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.acintel.ok .ai-bm b{color:var(--accent)}
+.acintel.near .ai-bm b{color:var(--ink)}
+.acintel.high .ai-bm b{color:var(--danger)}
+.acfulltable{border:1px solid var(--glass-brd);border-radius:11px;background:rgba(255,255,255,.5);padding-bottom:4px}
+.acfulltable .aft-h{font:600 13px var(--display);color:var(--muted);padding:9px 12px 2px}
+table.aft{width:100%;border-collapse:collapse;font-size:15px}
+table.aft th,table.aft td{padding:8px 12px;text-align:right}
+table.aft th:first-child,table.aft td:first-child{text-align:left;font-weight:600}
+table.aft thead th{font:600 13px var(--display);color:var(--muted);border-bottom:1px solid var(--glass-brd)}
+table.aft th.u,table.aft td.u{color:var(--danger)}
+table.aft th.t,table.aft td.t{color:var(--accent)}
+table.aft tbody td{font-weight:700;font-variant-numeric:tabular-nums}
+table.aft tbody tr+tr td{border-top:1px solid rgba(120,130,140,.14)}
 .vsizes{display:flex;gap:6px;margin-bottom:10px}
 .vsz{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:8px;padding:7px 6px;cursor:pointer;font-weight:600;font-size:13px}
 .vsz[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (max-width:980px){#catpanel,#acpanel{width:min(360px,calc(100% - 24px))}#catpanel .cat{grid-template-columns:repeat(2,1fr)}#layers{display:none!important}}
-#tentcfg{position:absolute;right:12px;top:60px;width:270px;z-index:5;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#tentcfg{position:absolute;right:12px;bottom:12px;width:min(300px,calc(100% - 24px));z-index:6;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
 #tentcfg[hidden]{display:none}
 #tentcfg .pane{padding:12px;display:flex;flex-direction:column;gap:10px}
-@media (max-width:820px){.side{width:84%}#catpanel{width:calc(100% - 24px)}#scrub{width:calc(100% - 24px)}#tentcfg{right:12px;top:auto;bottom:90px;width:calc(100% - 24px)}}
+@media (max-width:820px){.side{width:84%}#catpanel{width:calc(100% - 24px)}#scrub{width:calc(100% - 24px)}#tentcfg{right:12px;top:auto;bottom:12px;width:calc(100% - 24px)}}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -673,6 +692,7 @@ var ringG=new THREE.Group(),ringPick=null,ringHandle=null;ringG.visible=false;sc
 function rmat(){return new THREE.MeshBasicMaterial({color:accent,depthTest:false,transparent:true})}
 function selItems(){return selIds.map(byId).filter(Boolean)}
 function sel(){return selIds.length===1?byId(selIds[0]):null}
+function clusterIds(cid){return S.items.filter(function(x){return x.cluster===cid}).map(function(x){return x.id})}
 function buildRing(){clearG(ringG);var it=sel();if(!it||it.mount==='wall'){ringG.visible=false;return}
   var r=it._r+.22;
   var t=new THREE.Mesh(new THREE.TorusGeometry(r,.014,8,72),rmat());t.rotation.x=Math.PI/2;t.renderOrder=30;ringG.add(t);
@@ -692,6 +712,11 @@ function num(f,lab,val,step){return '<label class="f" for="i-'+f+'">'+lab+'<inpu
 function vals(it){var o={scale:it.scale};if(it.mount==='wall'){o.u=Math.round(it.u*1000);o.v=Math.round(it.v*1000);o.rot=Math.round((it.rot||0)*10)/10;return o}
   o.x=Math.round(it.x*1000+R.w/2);o.z=Math.round(it.z*1000+R.d/2);o.rot=Math.round(it.rot*10)/10;if(it.mount==='ceiling')o.drop=Math.round(it.drop);return o}
 function renderInspector(){var list=selItems();if(!list.length){insp.hidden=true;return}insp.hidden=false;var h;
+  var cid=list[0].cluster;
+  if(cid&&list.every(function(x){return x.cluster===cid})){var tiles=S.items.filter(function(x){return x.cluster===cid}),t0=tiles[0];
+    insp.innerHTML='<div class="ih"><strong>BuzziTent cluster</strong><span class="tag">'+tiles.length+' tiles</span></div>'+
+      '<p class="note" style="margin:0 0 10px">Gap '+(t0.cgl||0)+' mm (long side) / '+(t0.cgs||0)+' mm (short side) · '+(t0.cdrop||0)+' mm from ceiling. Drag to reposition.</p>'+
+      '<div class="acts"><button class="btn" data-a="tent-edit">Change cluster</button><button class="btn dng" data-a="tent-del">Remove cluster</button></div>';return}
   if(list.length>1){h='<div class="ih"><strong>'+list.length+' items selected</strong><span class="tag">Group</span></div>'}
   else{var it=list[0],v=vals(it),vc=it.lib?catEntry(it.lib):null,nv=vc&&vc.variants?vc.variants.length:0,hasV=nv===2,hasSizes=nv>2,nvl=hasV?vc.variants[(vc.variants.indexOf(variantOf(vc,it.variant))+1)%vc.variants.length].label:'';
     h='<div class="ih"><strong>'+esc((vc?vc.name:it.name))+'</strong>'+(hasV?'<button class="vswap" data-a="vswap" title="Switch to '+esc(nvl)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>'+esc(nvl)+'</button>':'<span class="tag">'+MOUNT[it.mount]+'</span>')+'</div>'+(hasSizes?'<div class="vsizes" role="group" aria-label="Size">'+vc.variants.map(function(vr){return '<button class="vsz" data-vfile="'+esc(vr.file)+'" aria-pressed="'+(variantOf(vc,it.variant).file===vr.file)+'">'+esc(vr.label)+'</button>'}).join('')+'</div>':'')+'<div class="grid2">';
@@ -709,17 +734,27 @@ function removeSel(){var list=selItems();if(!list.length)return;detach(list);lis
 insp.addEventListener('click',function(e){var b=e.target.closest('button'),list=selItems();if(!b||!list.length)return;var a=b.dataset.a,it=list[0];
   if(b.dataset.vfile){swapVariantTo(it,b.dataset.vfile);return}
   if(a==='vswap'){swapVariant(it);return}
+  if(a==='tent-edit'){openTentCfgEdit(it.cluster);return}
+  if(a==='tent-del'){removeSel();return}
   if(a==='l'||a==='r'){it.rot+=a==='r'?15:-15;clampItem(it);placeItem(it);syncInspector();commit()}
   else if(a==='del')removeSel();
   else if(a==='dup'){var ids=list.map(function(s){var o=copyOf(s);if(o.mount==='wall')o.u+=.3;else{o.x+=.4;o.z+=.4}S.items.push(o);show(o);return o.id});setSel(ids);commit()}});
 
 /* ---------- BuzziTent cluster configurator ---------- */
-var GAPS=[0,50,100,200,300];
+var GAPS=[0,50,100,200,300],tentEditCid=null,tentEditTiles=null;
 function fillGap(sel,val){sel.innerHTML=GAPS.map(function(g){return '<option value="'+g+'">'+g+' mm</option>'}).join('');sel.value=val}
 function clearTentPreview(){tentPreview.forEach(function(it){if(it._mesh&&it._mesh.parent)it._mesh.parent.remove(it._mesh)});tentPreview=[]}
-function openTentCfg(c){setSel([]);loadBuilt(c.key).then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
-    fillGap($('tent-gl'),100);fillGap($('tent-gs'),100);$('tent-drop').value=300;$('tentcfg').hidden=false;buildTentPreview()},
+function openTentCfg(c){tentEditCid=null;tentEditTiles=null;setSel([]);loadBuilt(c.key).then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
+    fillGap($('tent-gl'),100);fillGap($('tent-gs'),100);$('tent-drop').value=300;$('tent-title').textContent='BuzziTent cluster';$('tentcfg').hidden=false;buildTentPreview()},
     function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
+function openTentCfgEdit(cid){var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;var t0=tiles[0];setSel([]);
+  loadBuilt('buzzitent').then(function(i){var L=LIB[i];var tmp={mount:'ceiling',scale:L.scale,_obj:L.obj.clone()};makeMesh(tmp);tentTileX=tmp._size.x;tentTileZ=tmp._size.z;
+    tentEditCid=cid;tentEditTiles=tiles;tiles.forEach(function(t){if(t._mesh)t._mesh.visible=false});
+    fillGap($('tent-gl'),t0.cgl||0);fillGap($('tent-gs'),t0.cgs||0);$('tent-drop').value=t0.cdrop||0;$('tent-title').textContent='Change BuzziTent cluster';$('tentcfg').hidden=false;buildTentPreview()},
+    function(){msg('The BuzziTent model loads on the deployed site. It is not bundled into this preview.')})}
+function askAllAppsCluster(cid){if(S.apps.length<2)return;var tiles=S.items.filter(function(x){return x.cluster===cid});if(!tiles.length)return;
+  modal('<h2>Show in all settings?</h2><p class="note" style="margin:0">Add this BuzziTent cluster to every application, or keep it only in this one?</p><div class="acts"><button class="btn pri" id="aa-yes">All settings</button><button class="btn" data-x="1">Only this one</button></div>');
+  $('aa-yes').addEventListener('click',function(){S.apps.forEach(function(a){if(a===S.apps[S.cur])return;tiles.forEach(function(t){a.items.push(copyOf(t))})});closeModal();renderScrub();commit()})}
 function tentDims(){var gl=+$('tent-gl').value,gs=+$('tent-gs').value,H=R.h,tileY=1081;
   var drop=clamp(+$('tent-drop').value||0,0,Math.max(0,Math.round(H-tileY-20)));$('tent-drop').value=drop;
   var availX=(R.w-200)/1000,availZ=(R.d-200)/1000,pxX=tentTileX+gl/1000,pxZ=tentTileZ+gs/1000;
@@ -733,9 +768,13 @@ function buildTentPreview(){clearTentPreview();var L=LIB[0],li=-1;for(var k=0;k<
   $('tent-info').textContent=d.nX*d.nZ+' tiles ('+d.nX+' \u00d7 '+d.nZ+'), centred, 100 mm clear of walls'}
 $('tent-gl').addEventListener('change',buildTentPreview);$('tent-gs').addEventListener('change',buildTentPreview);
 $('tent-drop').addEventListener('input',buildTentPreview);
-function closeTent(){clearTentPreview();$('tentcfg').hidden=true}
+function closeTent(){if(tentEditTiles)tentEditTiles.forEach(function(t){if(t._mesh)t._mesh.visible=!t.hidden});tentEditCid=null;tentEditTiles=null;clearTentPreview();$('tentcfg').hidden=true}
 $('tent-cancel').addEventListener('click',closeTent);$('tent-close').addEventListener('click',closeTent);
-$('tent-place').addEventListener('click',function(){tentPreview.forEach(function(it){it.id=nextId++;it.mid=nextMid++;delete it._preview;S.items.push(it)});tentPreview=[];$('tentcfg').hidden=true;if(!$('layers').hidden)renderLayers();renderScrub();commit()});
+$('tent-place').addEventListener('click',function(){var d=tentDims(),cid='t'+nextMid,fresh=!tentEditCid;
+  if(tentEditTiles){detach(tentEditTiles);tentEditTiles.forEach(function(t){var ix=S.items.indexOf(t);if(ix>=0)S.items.splice(ix,1)})}
+  tentPreview.forEach(function(it){it.id=nextId++;it.mid=nextMid++;delete it._preview;it.cluster=cid;it.cgl=d.gl;it.cgs=d.gs;it.cdrop=d.drop;S.items.push(it)});
+  tentPreview=[];tentEditCid=null;tentEditTiles=null;$('tentcfg').hidden=true;if(!$('layers').hidden)renderLayers();renderScrub();commit();
+  if(fresh)askAllAppsCluster(cid)});
 
 /* ---------- pointer interaction ---------- */
 var ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),drag=null,downPos=null;
@@ -763,7 +802,7 @@ view.addEventListener('pointerdown',function(e){if(e.button!==0)return;if(scrubb
   var hit=pickItem();
   if(hit){var has=selIds.indexOf(hit.id)>=0;
     if(multi){if(has){setSel(selIds.filter(function(i){return i!==hit.id}));controls.enabled=false;drag={mode:'none'};return}setSel(selIds.concat(hit.id))}
-    else if(!has)setSel([hit.id]);
+    else if(!has)setSel(hit.cluster?clusterIds(hit.cluster):[hit.id]);
     startMove(hit);return}
   if(!multi)downPos={x:e.clientX,y:e.clientY}},true);
 window.addEventListener('pointermove',function(e){if(!drag||drag.mode==='none')return;var L=drag.lead,W=R.w/1000,D=R.d/1000,H=R.h/1000;setRay(e);
@@ -864,10 +903,20 @@ $('cat-hide').addEventListener('click',function(){$('catpanel').hidden=true;$('l
 $('catshow').addEventListener('click',function(){$('catshow').hidden=true;$('catpanel').hidden=false;renderCat()});
 $('layers-close').addEventListener('click',function(){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')});
 function renderLayers(){if($('layers').hidden)return;var groups={floor:[],wall:[],ceiling:[]};S.items.forEach(function(it){(groups[it.mount]||groups.floor).push(it)});
-  var html='';['floor','wall','ceiling'].forEach(function(m){if(!groups[m].length)return;html+='<div class="lyrgrp">'+MOUNT[m]+'</div>'+groups[m].map(function(it){var c=it.lib?catEntry(it.lib):null,ac=((c?c.category:it.cat)==='acoustics'),hid=!!it.hidden;
-    return '<div class="lyr'+(hid?' off':'')+'" aria-current="'+(selIds.indexOf(it.id)>=0)+'"><button class="lsel" data-id="'+it.id+'"><span class="lname">'+esc(it.name||'Model')+'</span>'+(ac?'<span class="lac" title="Acoustic">'+acSVG()+'</span>':'')+'</button><button class="leye" data-eye="'+it.id+'" aria-pressed="'+(!hid)+'" title="'+(hid?'Show':'Hide')+'" aria-label="'+(hid?'Show':'Hide')+' '+esc(it.name||'object')+'">'+eyeSVG(!hid)+'</button></div>'}).join('')});
+  function row(selAttr,cur,name,ac,eyeAttr,on){return '<div class="lyr'+(on?'':' off')+'" aria-current="'+cur+'"><button class="lsel"'+selAttr+'><span class="lname">'+esc(name)+'</span>'+(ac?'<span class="lac" title="Acoustic">'+acSVG()+'</span>':'')+'</button><button class="leye"'+eyeAttr+' aria-pressed="'+on+'" title="'+(on?'Hide':'Show')+'">'+eyeSVG(on)+'</button></div>'}
+  var html='';['floor','wall','ceiling'].forEach(function(m){if(!groups[m].length)return;var seen={},rows='';
+    groups[m].forEach(function(it){
+      if(it.cluster){if(seen[it.cluster])return;seen[it.cluster]=1;var tiles=groups[m].filter(function(x){return x.cluster===it.cluster}),on=!tiles.every(function(x){return x.hidden});
+        rows+=row(' data-cluster="'+esc(it.cluster)+'"',selIds.indexOf(it.id)>=0,(it.name||'BuzziTent')+' · '+tiles.length+' tiles',true,' data-eyecluster="'+esc(it.cluster)+'"',on);return}
+      var c=it.lib?catEntry(it.lib):null,ac=((c?c.category:it.cat)==='acoustics');
+      rows+=row(' data-id="'+it.id+'"',selIds.indexOf(it.id)>=0,it.name||'Model',ac,' data-eye="'+it.id+'"',!it.hidden)});
+    html+='<div class="lyrgrp">'+MOUNT[m]+'</div>'+rows});
   $('layerlist').innerHTML=html||'<p class="note" style="margin:0">No objects yet</p>'}
-$('layerlist').addEventListener('click',function(e){var ey=e.target.closest('.leye');if(ey){var it=byId(+ey.dataset.eye);if(it){it.hidden=!it.hidden;if(it._mesh)it._mesh.visible=!it.hidden;renderLayers();commit()}return}var b=e.target.closest('.lsel');if(b){setSel([+b.dataset.id]);renderLayers()}});
+$('layerlist').addEventListener('click',function(e){
+  var eyc=e.target.closest('[data-eyecluster]');if(eyc){var cid=eyc.getAttribute('data-eyecluster'),ts=S.items.filter(function(x){return x.cluster===cid}),hide=!ts.every(function(x){return x.hidden});ts.forEach(function(t){t.hidden=hide;if(t._mesh)t._mesh.visible=!hide});renderLayers();commit();return}
+  var ey=e.target.closest('.leye');if(ey&&ey.dataset.eye){var it=byId(+ey.dataset.eye);if(it){it.hidden=!it.hidden;if(it._mesh)it._mesh.visible=!it.hidden;renderLayers();commit()}return}
+  var cb=e.target.closest('[data-cluster]');if(cb){setSel(clusterIds(cb.getAttribute('data-cluster')));renderLayers();return}
+  var b=e.target.closest('.lsel');if(b&&b.dataset.id){setSel([+b.dataset.id]);renderLayers()}});
 /* ---------- acoustics: Sabine RT60, untreated vs treated ---------- */
 var AC_BANDS=[125,250,500,1000,2000,4000];
 var AC_MAT={hard:[0.02,0.02,0.03,0.04,0.05,0.05],facade:[0.18,0.08,0.05,0.03,0.02,0.02],glass:[0.10,0.06,0.04,0.03,0.02,0.02],
@@ -902,12 +951,16 @@ function renderAcoustics(){if($('acpanel').hidden)return;var r=acAbsorb(),V=r.V,
   var h='<div class="actot"><div class="card"><small>RT60 \u2014 untreated room</small><b class="u">'+f(tu)+'<span class="unit"> seconds</span></b></div>'+
     '<div class="card"><small>RT60 \u2014 with BuzziSpace</small><b class="t">'+f(tt)+'<span class="unit"> seconds</span></b><div class="acdelta">'+(tt<tu-0.005?('\u2193 '+f(tu-tt)+' seconds shorter'):'add acoustic products')+'</div></div></div>';
   var onT=tt<=TARGET+0.05,near=tt<=TARGET+0.25,cls=onT?'ok':(near?'near':'high');
-  h+='<div class="actarget '+cls+'"><div class="tgt-h"><span>Ideation target</span><b>'+TARGET.toFixed(1)+' seconds</b></div><p>'+(onT?'On target \u2014 voices carry across the room and stay clear.':(near?'Close \u2014 a little more absorption will reach the target.':'Still too live for easy cross-room conversation \u2014 add BuzziSpace products.'))+'</p></div>';
-  function band(nm,i0,i1){var u=(ru[i0]+ru[i1])/2,t=(rt[i0]+rt[i1])/2;return '<div class="acband"><div class="hz">'+nm+'</div><div class="ut">'+f(u)+'</div><div class="tr">'+f(t)+'</div></div>'}
-  h+='<div><p class="acnote" style="margin:0 0 6px">RT60 by frequency (seconds) \u2014 untreated / treated</p><div class="acbands">'+
-    band('Low<small>125\u2013250 Hz</small>',0,1)+band('Mid<small>500 Hz\u20131 kHz</small>',2,3)+band('High<small>2\u20134 kHz</small>',4,5)+'</div></div>';
+  h+='<div class="acintel '+cls+'"><div class="ai-h">Acoustic Intelligence</div>'+
+    '<ul class="ai-list"><li>Reduce the reverberation that builds when several people speak at once, so sound does not pile up in the room.</li>'+
+    '<li>Curb voice build-up \u2014 as a room grows louder people raise their voices and it spirals; absorption breaks that loop.</li>'+
+    '<li>Carry each voice across the room clearly, so every person stays audible and intelligible wherever they sit.</li></ul>'+
+    '<div class="ai-bm"><span>Ideation target \u2248 0.7 seconds RT60</span><b>'+(onT?'on target':(near?'nearly there':'add absorption'))+'</b></div></div>';
+  h+='<div class="acfulltable"><div class="aft-h">RT60 by frequency \u2014 seconds, before vs after</div>'+
+    '<table class="aft"><thead><tr><th>Frequency</th><th class="u">Before</th><th class="t">After</th></tr></thead><tbody>'+
+    AC_BANDS.map(function(hz,i){return '<tr><td>'+(hz>=1000?(hz/1000)+' kHz':hz+' Hz')+'</td><td class="u">'+f(ru[i])+'</td><td class="t">'+f(rt[i])+'</td></tr>'}).join('')+
+    '</tbody></table></div>';
   h+=acGraph(ru,rt);
-  h+='<p class="acdesc">An ideation room should sit around <b>0.7 seconds</b> of RT60 so the voices of people across the room stay audible and intelligible \u2014 long enough to feel natural, short enough that speech does not smear.</p>';
   var prods=acProducts();
   if(prods.length){h+='<div class="acprodwrap"><p class="acnote" style="margin:0 0 8px">BuzziSpace products in this room</p><div class="acprods">'+
     prods.map(function(p){return '<div class="acprod"><div class="acpimg">'+(p.icon?'<img src="'+esc(p.icon)+'" alt="'+esc(p.name)+'" loading="lazy">':acSVG())+'</div><div class="acpname">'+esc(p.name)+(p.label?'<span>'+esc(p.label)+'</span>':'')+'</div><div class="acpn">\u00d7'+p.n+'</div></div>'}).join('')+'</div></div>';}
