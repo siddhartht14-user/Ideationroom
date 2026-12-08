@@ -1037,7 +1037,7 @@ function morphTo(t){var n=S.apps.length;if(n<2)return;t=clamp(t,0,n-1);var i=Mat
 var playRAF=null;
 function stopPlay(){if(!playRAF)return;cancelAnimationFrame(playRAF);playRAF=null;scrubbing=false;clearSeg();goApp(0,false);renderApps()}
 function playMorph(){if(S.apps.length<2)return;if(playRAF){stopPlay();return}
-  scrubbing=true;setSel([]);goApp(0,true);var n=S.apps.length,seg=1800,total=(n-1)*2*seg,start=performance.now();
+  scrubbing=true;setSel([]);goApp(0,true);var n=S.apps.length,seg=3400,total=(n-1)*2*seg,start=performance.now();
   function step(now){var el=now-start;if(el>=total){stopPlay();return}
     var segs=el/seg,t=segs<=(n-1)?segs:((n-1)*2-segs);morphTo(t);playRAF=requestAnimationFrame(step)}
   playRAF=requestAnimationFrame(step);renderApps()}
