@@ -292,7 +292,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
   <div class="pane" id="layerlist"></div>
 </aside>
 <aside id="acpanel" hidden>
-  <div class="caphead"><strong>Room acoustics</strong></div>
+  <div class="caphead"><strong>Room Acoustics &ndash; RT60</strong></div>
   <div class="pane" id="acbody"></div>
 </aside>
 
@@ -454,7 +454,7 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
 #scrub-knob:active{cursor:grabbing}
 #scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-#catpanel{width:255px}#acpanel{width:255px}
+#catpanel{width:255px}#acpanel{width:306px}
 #acpanel{position:absolute;right:12px;top:60px;bottom:84px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
 #acpanel[hidden]{display:none}
 #layers{left:472px}
@@ -464,13 +464,13 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #catpanel .cat .thumb img{width:100%;height:100%;object-fit:cover}
 #catpanel .cat .thumb svg{width:46px;height:46px}
 #catpanel .cat b{padding:8px 8px 10px;font-size:13px}
-#acbody{display:flex;flex-direction:column;gap:14px}
+#acbody{display:flex;flex-direction:column;gap:14px;overflow-x:hidden}
 .actot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.actot .card{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:10px;padding:10px 12px}
-.actot .card small{color:var(--muted);font-size:12.5px;display:block}
-.actot .card b{font:700 25px var(--display);display:block;margin-top:2px;white-space:nowrap}
-.actot .card .u{color:var(--danger)}
-.actot .card .t{color:var(--accent)}
+.actot .card{border:1px solid var(--glass-brd);background:#fff;border-radius:10px;padding:12px 10px;text-align:center}
+.actot .card small{font-size:12.5px;display:block;line-height:1.25;font-weight:600}
+.actot .card b{font:700 30px var(--display);display:block;margin:7px 0 2px;white-space:nowrap}
+.actot .card.u,.actot .card.u small{color:var(--danger)}
+.actot .card.t,.actot .card.t small{color:var(--accent)}
 .acdelta{font-size:12px;color:var(--muted);margin-top:2px}
 .acbands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .acband{border:1px solid var(--glass-brd);background:rgba(255,255,255,.5);border-radius:8px;padding:7px 8px;text-align:center}
@@ -482,7 +482,17 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 .aclegend span{display:inline-flex;align-items:center;gap:5px}
 .aclegend i{width:14px;height:3px;border-radius:2px;display:inline-block}
 .acnote{font-size:11px;color:var(--muted);margin:0}
-.actot .card .unit{font:600 13px var(--body)}
+.actot .card .unit{font:600 13px var(--body);display:block}
+.acnar{border:1px solid var(--glass-brd);border-radius:11px;padding:13px 15px;background:#fff;display:flex;flex-direction:column;gap:14px}
+.acnar .an-h{font:700 15px var(--display);margin:0 0 6px}
+.acnar .an-d .an-h{color:var(--danger)}
+.acnar .an-s .an-h{color:var(--accent)}
+.acnar ul{margin:0;padding:0;list-style:none}
+.acnar li{font-size:13px;line-height:1.45;margin-bottom:5px;padding-left:15px;position:relative}
+.acnar li:last-child{margin-bottom:0}
+.acnar li:before{content:"\2013";position:absolute;left:0;top:0}
+.acnar .an-d li{color:var(--danger)}
+.acnar .an-s li{color:var(--accent)}
 .acband .hz small{display:block;font-size:10px;font-weight:500;color:var(--muted);margin-top:1px}
 .actarget{border:1px solid var(--glass-brd);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.5)}
 .actarget .tgt-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
@@ -494,7 +504,7 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 .actarget.high .tgt-h b{color:var(--danger)}
 .acdesc{font-size:12.5px;line-height:1.55;color:var(--ink);margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:rgba(255,255,255,.4);border-radius:0 8px 8px 0}
 .acprodwrap{border-top:1px solid var(--glass-brd);padding-top:12px}
-.acprods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acprods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .acprod{border:1px solid var(--glass-brd);background:rgba(255,255,255,.55);border-radius:9px;overflow:hidden;display:flex;flex-direction:column;position:relative}
 .acpimg{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--accent)}
 .acpimg img{width:100%;height:100%;object-fit:cover}
@@ -511,11 +521,11 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 .acintel.ok .ai-bm b{color:var(--accent)}
 .acintel.near .ai-bm b{color:var(--ink)}
 .acintel.high .ai-bm b{color:var(--danger)}
-.acfulltable{border:1px solid var(--glass-brd);border-radius:11px;background:rgba(255,255,255,.5);padding-bottom:4px}
-.acfulltable .aft-h{font:600 13px var(--display);color:var(--muted);padding:9px 12px 2px}
-table.aft{width:100%;border-collapse:collapse;font-size:15px}
-table.aft th,table.aft td{padding:8px 12px;text-align:right}
-table.aft th:first-child,table.aft td:first-child{text-align:left;font-weight:600}
+.acfulltable{border:1px solid var(--glass-brd);border-radius:11px;background:#fff;padding:4px 4px 8px}
+.acfulltable .aft-h{font:700 14px var(--display);color:var(--accent);padding:9px 10px 4px}
+table.aft{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+table.aft th,table.aft td{padding:8px 10px;text-align:left}
+table.aft th:first-child,table.aft td:first-child{font-weight:600}
 table.aft thead th{font:600 13px var(--display);color:var(--muted);border-bottom:1px solid var(--glass-brd)}
 table.aft th.u,table.aft td.u{color:var(--danger)}
 table.aft th.t,table.aft td.t{color:var(--accent)}
@@ -965,20 +975,21 @@ function acGraph(ru,rt){var W=404,H=150,pl=30,pb=20,pt=8,pr=8,iw=W-pl-pr,ih=H-pt
     '<path d="'+pathd(ru)+'" fill="none" stroke="var(--danger)" stroke-width="2.5"/><path d="'+pathd(rt)+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+dots(ru,'var(--danger)')+dots(rt,'var(--accent)')+
     '</svg><div class="aclegend"><span><i style="background:var(--danger)"></i>Untreated</span><span><i style="background:var(--accent)"></i>Treated</span></div></div>'}
 function renderAcoustics(){if($('acpanel').hidden)return;var r=acAbsorb(),V=r.V,ru=r.unt.map(function(a){return rt60(a,V)}),rt=r.trt.map(function(a){return rt60(a,V)}),tu=acMid(ru),tt=acMid(rt);
-  function f(x){return x.toFixed(2)}var TARGET=0.7;
-  var h='<div class="actot"><div class="card"><small>RT60 \u2014 untreated room</small><b class="u">'+f(tu)+'<span class="unit"> seconds</span></b></div>'+
-    '<div class="card"><small>RT60 \u2014 with BuzziSpace</small><b class="t">'+f(tt)+'<span class="unit"> seconds</span></b><div class="acdelta">'+(tt<tu-0.005?('\u2193 '+f(tu-tt)+' seconds shorter'):'add acoustic products')+'</div></div></div>';
-  var onT=tt<=TARGET+0.05,near=tt<=TARGET+0.25,cls=onT?'ok':(near?'near':'high');
-  h+='<div class="acintel '+cls+'"><div class="ai-h">Acoustic Intelligence</div>'+
-    '<ul class="ai-list"><li>Reduce the reverberation that builds when several people speak at once, so sound does not pile up in the room.</li>'+
-    '<li>Curb voice build-up \u2014 as a room grows louder people raise their voices and it spirals; absorption breaks that loop.</li>'+
-    '<li>Carry each voice across the room clearly, so every person stays audible and intelligible wherever they sit.</li></ul>'+
-    '<div class="ai-bm"><span>Ideation target \u2248 0.7 seconds RT60</span><b>'+(onT?'on target':(near?'nearly there':'add absorption'))+'</b></div></div>';
-  h+='<div class="acfulltable"><div class="aft-h">RT60 by frequency \u2014 seconds, before vs after</div>'+
-    '<table class="aft"><thead><tr><th>Frequency</th><th class="u">Before</th><th class="t">After</th></tr></thead><tbody>'+
-    AC_BANDS.map(function(hz,i){return '<tr><td>'+(hz>=1000?(hz/1000)+' kHz':hz+' Hz')+'</td><td class="u">'+f(ru[i])+'</td><td class="t">'+f(rt[i])+'</td></tr>'}).join('')+
+  function f(x){return x.toFixed(2)}
+  var h='<div class="actot"><div class="card u"><small>Untreated Room RT60</small><b>'+f(tu)+'</b><span class="unit">Seconds</span></div>'+
+    '<div class="card t"><small>With BuzziSpace RT60</small><b>'+f(tt)+'</b><span class="unit">Seconds</span></div></div>';
+  h+='<div class="acnar"><div class="an-d"><div class="an-h">Acoustic Discomfort</div><ul>'+
+    '<li>An ideation room has multiple humans sharing ideas</li>'+
+    '<li>These voices &amp; group conversations compete with each other</li>'+
+    '<li>An ideation room is larger and this creates substantial reverberation</li></ul></div>'+
+    '<div class="an-s"><div class="an-h">Acoustic Strategy</div><ul>'+
+    '<li>Provide acoustic absorption coverage through ceiling</li>'+
+    '<li>Use low &amp; mid frequency absorbers</li>'+
+    '<li>Allow human voices to travel across the room to improve sharing &amp; focus</li></ul></div></div>';
+  h+='<div class="acfulltable"><div class="aft-h">RT60 by frequencies</div>'+
+    '<table class="aft"><thead><tr><th>Freq</th><th class="u">Before</th><th class="t">After</th></tr></thead><tbody>'+
+    AC_BANDS.map(function(hz,i){return '<tr><td>'+hz+' Hz</td><td class="u">'+f(ru[i])+'s</td><td class="t">'+f(rt[i])+'s</td></tr>'}).join('')+
     '</tbody></table></div>';
-  h+=acGraph(ru,rt);
   var prods=acProducts();
   if(prods.length){h+='<div class="acprodwrap"><p class="acnote" style="margin:0 0 8px">BuzziSpace products in this room</p><div class="acprods">'+
     prods.map(function(p){return '<div class="acprod"><div class="acpimg">'+(p.icon?'<img src="'+esc(p.icon)+'" alt="'+esc(p.name)+'" loading="lazy">':acSVG())+'</div><div class="acpname">'+esc(p.name)+(p.label?'<span>'+esc(p.label)+'</span>':'')+'</div><div class="acpn">\u00d7'+p.n+'</div></div>'}).join('')+'</div></div>';}
