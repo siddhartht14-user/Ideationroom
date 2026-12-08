@@ -370,7 +370,7 @@ body[data-sec="room"] .bar{left:352px}
     <button class="btn" id="ceil" aria-pressed="true" title="Hide ceiling products to edit furniture">Hide ceiling</button>
     <button class="btn" id="clear">Remove all items</button>
     <button class="btn" id="reset">Reset room</button>
-    <button class="btn" id="help" aria-expanded="false" aria-controls="hint" aria-label="Tips" title="Tips">?</button>
+    <button class="btn" id="dots" aria-pressed="true" title="Show or hide overlap warnings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" style="fill:#e23434;stroke:none"/></svg>Red dots</button>
   </div>
   <form id="app-pop" hidden>
     <strong id="app-pop-t">New application</strong>
@@ -380,7 +380,6 @@ body[data-sec="room"] .bar{left:352px}
   </form>
   <div id="angle" hidden></div>
   <div id="msg" hidden role="status"></div>
-  <div class="hint" id="hint" hidden><b>Tips</b><ul><li>Click to select, drag to move</li><li>Shift-click selects several</li><li>Drag the floor ring to turn</li><li>Arrow keys nudge</li><li>Drag empty space to orbit</li></ul></div>
   <div id="insp" hidden></div>
   <div id="tentcfg" hidden>
     <div class="caphead"><strong id="tent-title">BuzziTent cluster</strong><button class="capx" id="tent-close" aria-label="Close">&times;</button></div>
@@ -723,10 +722,10 @@ function updUndo(){$('undo').disabled=hist.length<2;$('redo').disabled=!redoS.le
 /* ---------- selection, ring ---------- */
 var accent=new THREE.Color('#0b6e6e'),outlines=[];
 /* ---------- overlap warning: a red dot on any furniture that overlaps another item in this setting ---------- */
-var overlapDots={},_dotTex=null;
+var overlapDots={},_dotTex=null,showDots=true;
 function dotTex(){if(_dotTex)return _dotTex;var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d');x.beginPath();x.arc(32,32,24,0,7);x.fillStyle='#e23434';x.fill();x.lineWidth=7;x.strokeStyle='#fff';x.stroke();_dotTex=new THREE.CanvasTexture(c);return _dotTex}
 function clearDots(){for(var id in overlapDots){var s=overlapDots[id];if(s.parent)s.parent.remove(s);delete overlapDots[id]}}
-function markOverlaps(){clearDots();if(!S||!S.items)return;var items=S.items.filter(function(it){return it._mesh&&!it._ghost&&it._mesh.visible});var over={};
+function markOverlaps(){clearDots();if(!showDots)return;if(!S||!S.items)return;var items=S.items.filter(function(it){return it._mesh&&!it._ghost&&it._mesh.visible});var over={};
   for(var i=0;i<items.length;i++)for(var j=i+1;j<items.length;j++){var a=items[i],b=items[j];if(a.mount!==b.mount)continue;if(a.cluster&&a.cluster===b.cluster)continue;var hit;
     if(a.mount==='wall'){if(a.wall!==b.wall)continue;var sa=a._size||{x:0,y:0},sb=b._size||{x:0,y:0};hit=Math.abs((a.u||0)-(b.u||0))<(sa.x+sb.x)/2-0.03&&Math.abs((a.v||0)-(b.v||0))<(sa.y+sb.y)/2-0.03}
     else{var ha=half(a),hb=half(b);hit=Math.abs((a.x||0)-(b.x||0))<ha.x+hb.x-0.04&&Math.abs((a.z||0)-(b.z||0))<ha.z+hb.z-0.04}
@@ -1101,7 +1100,7 @@ $('snap').addEventListener('click',function(){snapOn=!snapOn;this.setAttribute('
 $('dim').addEventListener('click',function(){showDim=!showDim;this.setAttribute('aria-pressed',showDim);['A','B','C','D'].forEach(function(k){if(labelG[k])labelG[k].children.forEach(function(c){if(c.isSprite)c.visible=showDim})})});
 $('ceil').addEventListener('click',function(){showCeil=!showCeil;this.textContent=showCeil?'Hide ceiling':'Show ceiling';this.setAttribute('aria-pressed',showCeil);S.items.forEach(function(it){if(it._mesh&&it.mount==='ceiling')it._mesh.visible=itemVis(it)});if(!$('layers').hidden)renderLayers()});
 $('multi').addEventListener('click',function(){multiMode=!multiMode;this.setAttribute('aria-pressed',multiMode)});
-$('help').addEventListener('click',function(){var hn=$('hint');hn.hidden=!hn.hidden;this.setAttribute('aria-expanded',!hn.hidden)});
+$('dots').addEventListener('click',function(){showDots=!showDots;this.setAttribute('aria-pressed',showDots);markOverlaps()});
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
 $('clear').addEventListener('click',function(){if(!S.items.length)return;detach(S.items);S.items.length=0;setSel([]);commit()});
 $('reset').addEventListener('click',function(){R=S.room=defRoom();dispAlarm=false;syncRoomPanel();buildRoom();refreshSel();cam3d();commit()});

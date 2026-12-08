@@ -34,7 +34,7 @@
   },
   {
     "key": "collab-screen-wb",
-    "name": "Collaborate Screen + Whiteboard",
+    "name": "Collaborate Screen",
     "category": "furniture",
     "mount": "floor",
     "file": "Collaborate screen with whiteboard.glb",
@@ -42,7 +42,7 @@
   },
   {
     "key": "collab-wb-cart",
-    "name": "Collaborate Whiteboard Cart",
+    "name": "Collaborate Cart",
     "category": "furniture",
     "mount": "floor",
     "file": "Collaborate whiteboard cart.glb",
@@ -90,7 +90,7 @@
   },
   {
     "key": "pleat-ripple-1m",
-    "name": "BuzziPleat Ripple 1M Dia",
+    "name": "BuzziPleat Ripple 1000 D",
     "category": "acoustics",
     "mount": "ceiling",
     "file": "BuzziPleat Ripple 1M Dia.glb",
