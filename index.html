@@ -101,9 +101,9 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 <div id="me-menu" hidden><b id="me-name"></b><span id="me-email"></span><button class="btn" id="signout">Sign out</button></div>
 <section class="screen" id="boot"><p>Loading…</p></section>
 <style>
-#auth{padding:0;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:center;height:100dvh;max-height:100dvh;overflow:hidden;color-scheme:light}
+#auth{padding:0 0 clamp(14px,3vh,30px);background:#fff;color:#111;display:flex;flex-direction:column;justify-content:flex-start;height:100dvh;max-height:100dvh;overflow:hidden;color-scheme:light}
 #auth[hidden]{display:none}
-.hero{background:#275317;color:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:clamp(18px,4.5vh,52px) 20px}
+.hero{background:#275317;color:#fff;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:clamp(18px,4.5vh,52px) 20px}
 #auth .hero h1{font:400 clamp(26px,3.6vw,48px)/1.1 var(--body);margin:0;text-align:center;text-wrap:balance}
 .brands{display:block;width:min(760px,calc(100% - 40px));height:auto;margin:clamp(12px,3vh,30px) auto clamp(4px,1vh,8px)}
 #au-form{width:min(360px,calc(100% - 40px));margin:clamp(10px,2vh,18px) auto 0;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,12px)}
