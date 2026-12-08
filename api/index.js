@@ -146,6 +146,11 @@ const actions = {
     const rows = await q(`insert into projects (owner_id, name, updated_by) values ($1, $2, $1) returning id`, [u.id, name]);
     return { id: rows[0].id };
   },
+  async clone(request, body) {
+    const u = await mustUser(request), p = await projectFor(u, body.id);
+    const rows = await q(`insert into projects (owner_id, name, data, thumb, updated_by) select $1, 'Untitled', data, thumb, $1 from projects where id = $2 returning id`, [u.id, p.id]);
+    return { id: rows[0].id };
+  },
   async open(request, body) {
     const u = await mustUser(request), p = await projectFor(u, body.id);
     return { project: { id: p.id, name: p.name, data: p.data, mine: p.access === 'owner', ownerName: p.owner_name, hasThumb: !!p.has_thumb, sharedWith: p.access === 'owner' ? await sharedWith(p.id) : [] } };

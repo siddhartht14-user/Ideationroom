@@ -1144,7 +1144,7 @@ function drawList(){var box=$('plist'),qv=$('psearch').value.trim().toLowerCase(
   var list=projList.filter(function(p){return !qv||p.name.toLowerCase().indexOf(qv)>=0}).sort(function(a,b){return(new Date(a.updatedAt)-new Date(b.updatedAt))*(asc?1:-1)});
   list.forEach(function(p){var c=document.createElement('div');c.className='pcard';
     c.innerHTML='<button class="open" data-o="'+p.id+'"><span class="pthumb">'+(okThumb(p.thumb)?'<img alt="" src="'+p.thumb+'">':ROOMGLYPH)+'</span><b>'+esc(p.name)+'</b><span>'+esc(fmtDate(p.updatedAt))+(p.mine?(p.shareCount?' · shared with '+p.shareCount:''):' · by '+esc(p.ownerName))+'</span></button>'+
-      (p.mine?'<div class="pacts">'+(me.haworth?'<button data-s="'+p.id+'">Share</button>':'')+'<button data-r="'+p.id+'">Rename</button><button data-d="'+p.id+'">Delete</button></div>':'');
+      (p.mine?'<div class="pacts">'+(me.haworth?'<button data-s="'+p.id+'">Share</button>':'')+'<button data-r="'+p.id+'">Rename</button><button data-d="'+p.id+'">Delete</button><button data-c="'+p.id+'">Clone</button></div>':'');
     c.dataset.name=p.name;box.appendChild(c)});
   if(qv&&!list.length){var n=document.createElement('p');n.className='note';n.textContent='No match';box.appendChild(n)}}
 function goHome(){curProj=null;gen++;$('me-btn').textContent=initials(me.name);$('me-name').textContent=me.name;$('me-email').textContent=me.email;screen('home');showErr('home-err','');
@@ -1174,6 +1174,7 @@ $('plist').addEventListener('click',function(e){var b=e.target.closest('button')
   else if(b.dataset.o){b.disabled=true;b.setAttribute('aria-busy','true');openProject(+b.dataset.o).catch(function(er){b.disabled=false;b.removeAttribute('aria-busy');showErr('home-err',er.message)})}
   else if(b.dataset.r)nameDialog('Rename project','Project name',nm,'Save',function(v){return api('rename',{id:+b.dataset.r,name:v}).then(goHome)});
   else if(b.dataset.s)shareDialog(+b.dataset.s,nm);
+  else if(b.dataset.c){b.disabled=true;api('clone',{id:+b.dataset.c}).then(function(){$('me-count').textContent=(+$('me-count').textContent||0)+1;goHome()},function(er){b.disabled=false;showErr('home-err',er.message)})}
   else if(b.dataset.d){modal('<h2>Delete "'+esc(nm)+'"?</h2><p class="note" style="margin:0">This cannot be undone.</p><p class="err" id="m-err" role="alert" hidden></p><div class="acts"><button class="btn dng" id="m-del">Delete project</button><button class="btn" data-x="1">Cancel</button></div>');
     $('m-del').addEventListener('click',function(){api('remove',{id:+b.dataset.d}).then(function(){closeModal();goHome()},function(er){showErr('m-err',er.message)})})}});
 function openProject(id){return api('open',{id:id}).then(function(j){curProj=j.project;var g=++gen;S.apps.forEach(function(a){detach(a.items)});
