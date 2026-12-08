@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,11 +101,11 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 <div id="me-menu" hidden><b id="me-name"></b><span id="me-email"></span><button class="btn" id="signout">Sign out</button></div>
 <section class="screen" id="boot"><p>Loading…</p></section>
 <style>
-#auth{padding:0;background:#fff;color:#111;align-items:stretch;justify-content:flex-start;color-scheme:light}
-.hero{background:#275317;color:#fff;min-height:42vh;display:flex;align-items:center;justify-content:center;padding:40px 20px}
-#auth .hero h1{font:400 clamp(30px,4.4vw,56px)/1.1 var(--body);margin:0;text-align:center;text-wrap:balance}
-.brands{display:block;width:min(820px,calc(100% - 40px));height:auto;margin:36px auto 8px}
-#au-form{width:min(360px,calc(100% - 40px));margin:20px auto 40px;display:flex;flex-direction:column;gap:12px}
+#auth{padding:0;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:center;height:100dvh;max-height:100dvh;overflow:hidden;color-scheme:light}
+.hero{background:#275317;color:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:clamp(18px,4.5vh,52px) 20px}
+#auth .hero h1{font:400 clamp(26px,3.6vw,48px)/1.1 var(--body);margin:0;text-align:center;text-wrap:balance}
+.brands{display:block;width:min(760px,calc(100% - 40px));height:auto;margin:clamp(12px,3vh,30px) auto clamp(4px,1vh,8px)}
+#au-form{width:min(360px,calc(100% - 40px));margin:clamp(10px,2vh,18px) auto 0;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,12px)}
 #au-form input{background:#ececec;border:1px solid #b9b9b9;border-radius:8px;padding:12px 14px;text-align:center;font-size:16px;color:#111;width:100%}
 #au-form input::placeholder{color:#6b6b6b}
 #au-form input[hidden]{display:none}
@@ -299,7 +299,10 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 .stage{position:relative;min-width:0;min-height:0;background:var(--scene)}
 #view{position:absolute;inset:0;touch-action:none}
 #view canvas{display:block;width:100%;height:100%}
-.bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;pointer-events:none}
+.bar .btn{font-size:12px;padding:5px 9px}
+.bar .btn .ic{width:14px;height:14px}
+body[data-sec="room"] .bar{left:352px}
 .bar>*{pointer-events:auto}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #angle{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);font:700 18px var(--display);border-radius:8px;padding:4px 12px}
@@ -322,6 +325,12 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
 .appchip.on{background:var(--ink);border-color:var(--ink)}
 .appchip.on button{color:var(--panel);font-weight:600}
 .appchip button[data-e]{padding:6px 10px 6px 4px}
+#appbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;justify-content:center;max-width:calc(100% - 24px);pointer-events:none}
+#appbar .apps{margin:0;pointer-events:auto;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh);border-radius:999px;padding:6px 8px;gap:6px;justify-content:center;flex-wrap:wrap}
+#appbar .btn{font-size:12px;padding:5px 11px}
+#appbar .appchip button{font-size:12px;padding:5px 11px}
+#appbar .appchip button[data-e]{padding:5px 9px 5px 3px}
+#appbar .btn .ic{width:14px;height:14px}
 #app-pop{position:absolute;top:56px;right:12px;width:min(280px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.14);display:flex;flex-direction:column;gap:8px;z-index:3}
 #app-pop[hidden]{display:none}
 #app-pop strong{font:600 15px var(--display)}
@@ -346,10 +355,10 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
     <button class="btn" id="multi" aria-pressed="false">Select several</button>
     <button class="btn" id="undo" title="Undo (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
     <button class="btn" id="redo" title="Redo (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>Redo</button>
+    <button class="btn" id="dim" aria-pressed="true" title="Show wall dimensions">Dimensions</button>
     <button class="btn" id="clear">Remove all items</button>
     <button class="btn" id="reset">Reset room</button>
     <button class="btn" id="help" aria-expanded="false" aria-controls="hint" aria-label="Tips" title="Tips">?</button>
-    <div class="apps" id="apps" aria-label="Applications"></div>
   </div>
   <form id="app-pop" hidden>
     <strong id="app-pop-t">New application</strong>
@@ -371,7 +380,7 @@ legend{font:600 15px var(--display);padding:0;margin-bottom:8px}
       <div class="acts"><button class="btn pri" id="tent-place">Place cluster</button><button class="btn" id="tent-cancel">Cancel</button></div>
     </div>
   </div>
-  <div id="scrub" hidden><div id="scrub-track"><div id="scrub-fill"></div><div id="scrub-dots"></div><button id="scrub-knob" aria-label="Morph between settings"></button></div><div id="scrub-label"></div></div>
+  <div id="appbar"><div class="apps" id="apps" aria-label="Applications"></div></div>
 </main>
 </div>
 <style>
@@ -439,8 +448,8 @@ body:not([data-sec="room"]) .side{transform:translateX(-102%)}
 #scrub-knob{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--panel);box-shadow:0 2px 6px rgba(0,0,0,.25);transform:translate(-50%,-50%);cursor:grab;touch-action:none}
 #scrub-knob:active{cursor:grabbing}
 #scrub-label{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
-#catpanel,#acpanel{width:448px}
-#acpanel{position:absolute;left:12px;top:60px;bottom:16px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
+#catpanel{width:340px}#acpanel{width:448px}
+#acpanel{position:absolute;right:12px;top:60px;bottom:16px;z-index:4;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;background:var(--glass);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-brd);box-shadow:var(--glass-sh)}
 #acpanel[hidden]{display:none}
 #layers{left:472px}
 #catpanel .cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -538,7 +547,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 
 /* ---------- state: one room, several named applications (layouts) ---------- */
 function defRoom(){return{w:6000,d:4500,h:2800,walls:{A:'hard',B:'facade',C:'glass',D:'hard'},door:{wall:'C',pos:1000,w:1000,h:2100},display:{wall:'A',ratio:'16:9',w:1880,x:3000,y:1400}}}
-var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curMount='floor',section='room',dispAlarm=false,scrubbing=false,scrubSeg=null,scrubT=0,tentPreview=[],tentTileX=1.4,tentTileZ=0.95;
+var S,R,LIB=[],CATALOG=[],BUILT={},restoring=true,nextId=1,selIds=[],snapOn=true,multiMode=false,curMount='floor',section='room',dispAlarm=false,scrubbing=false,scrubSeg=null,scrubT=0,tentPreview=[],tentTileX=1.4,tentTileZ=0.95,showDim=true;
 function load(s){
   var room=s&&s.room&&s.room.walls&&s.room.door&&s.room.display?s.room:defRoom(),d=room.display;
   if(d.size!=null){if(!d.size)d.wall='none';d.w=d.size?presetW(d.size):1880;d.ratio='16:9';delete d.size}
@@ -618,7 +627,7 @@ function buildRoom(){WD=wallsDef();var W=R.w/1000,D=R.d/1000,H=R.h/1000;clearG(r
   dispRead={};
   ['A','B','C','D'].forEach(function(k){var wd=WD[k];[wallG[k],labelG[k]].forEach(function(g){g.position.set(wd.o[0],0,wd.o[1]);g.rotation.y=wd.rot});
     buildShell(k);clearG(labelG[k]);B(labelG[k],wd.L+.2,.02,.1,'#59636d',wd.L/2,.01,-.05);
-    var s=label(k+'  '+Math.round(wd.L*1000));s.position.set(wd.L/2,.2,-.55);labelG[k].add(s)});
+    var s=label(k+'  '+Math.round(wd.L*1000));s.position.set(wd.L/2,.2,-.55);labelG[k].add(s);labelG[k].visible=showDim});
   var m=Math.max(W,D);sun.position.set(m*.5,H*3+2,m*.35);sun.target.position.set(0,0,0);
   var sc=sun.shadow.camera;sc.left=sc.bottom=-m;sc.right=sc.top=m;sc.near=.5;sc.far=H*3+m*2+10;sc.updateProjectionMatrix();
   S.items.forEach(show);updateDisplayRead()}
@@ -889,13 +898,13 @@ $('cat-built').addEventListener('click',function(e){var b=e.target.closest('butt
   loadBuilt(b.dataset.k).then(function(i){addFromLib(i)},function(){msg('This product\'s 3D model loads on the deployed site. It is not bundled into this preview.')}).then(function(){b.disabled=false})});
 $('mtabs').addEventListener('click',function(e){var b=e.target.closest('button');if(b){curMount=b.dataset.m;renderCat()}});
 $('cat').addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.i!=null)addFromLib(+b.dataset.i)});
-function setSection(n){section=n;document.body.setAttribute('data-sec',n);
+function setSection(n){section=n;document.body.setAttribute('data-sec',n);stopPlay();
   Array.prototype.forEach.call($('secs').children,function(b){b.setAttribute('aria-pressed',b.dataset.sec===n)});
-  var addS=n==='add',acS=n==='acoustics';
-  $('catpanel').hidden=!addS;$('catshow').hidden=true;if(!addS){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
+  var addS=n==='add',acS=n==='acoustics',catAllowed=addS||acS;
+  $('catpanel').hidden=!addS;$('catshow').hidden=!acS;if(!catAllowed){$('layers').hidden=true;$('layers-toggle').setAttribute('aria-pressed','false')}
   $('acpanel').hidden=!acS;closeTent&&closeTent();
   $('captitle').textContent='Add objects';
-  if(addS)renderCat();
+  if(catAllowed)renderCat();
   if(acS){renderAcoustics();cam3d()}}
 $('secs').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setSection(b.dataset.sec)});
 $('layers-toggle').addEventListener('click',function(){var o=$('layers').hidden;$('layers').hidden=!o;this.setAttribute('aria-pressed',String(o));if(o)renderLayers()});
@@ -978,13 +987,13 @@ $('glb').addEventListener('change',function(e){var fs=Array.prototype.slice.call
 /* ---------- applications: named layouts of the same room ---------- */
 var pop=$('app-pop'),popMode=null;
 function renderApps(){$('apps').innerHTML=S.apps.map(function(a,i){var on=i===S.cur;
-  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'}
+  return '<span class="appchip'+(on?' on':'')+'"><button data-i="'+i+'" aria-pressed="'+on+'" title="Switch to this application">'+esc(a.name)+'</button>'+(on?'<button data-e="1" aria-label="Rename or delete '+esc(a.name)+'" title="Rename or delete"><svg class="ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>':'')+'</span>'}).join('')+'<button class="btn pri" id="app-add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add application</button>'+(S.apps.length>1?'<button class="btn" id="app-play" aria-pressed="'+(playRAF?'true':'false')+'" title="'+(playRAF?'Stop':'Play through applications')+'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(playRAF?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M7 5v14l12-7z"/>')+'</svg>'+(playRAF?'Stop':'Play')+'</button>':'')}
 function closePop(){pop.hidden=true;popMode=null}
 function openPop(mode){popMode=mode;pop.hidden=false;$('app-pop-t').textContent=mode==='add'?'New application':'Edit application';
   $('app-name').value=mode==='add'?'Application '+(S.apps.length+1):S.apps[S.cur].name;$('app-copy-row').hidden=mode!=='add';$('app-copy').checked=true;
   $('app-del').hidden=mode==='add'||S.apps.length<2;$('app-ok').textContent=mode==='add'?'Add':'Save';$('app-name').focus();$('app-name').select()}
 function goApp(i,quiet){if(!scrubbing)clearSeg();detach(S.items);S.cur=i;S.items=S.apps[i].items;S.items.forEach(show);setSel([]);if(!quiet){renderApps();renderScrub()}if(!$('layers').hidden)renderLayers()}
-function unpark(){if(scrubSeg&&!scrubbing){clearSeg();S.items.forEach(function(it){if(it._mesh)placeItem(it)});scrubT=S.cur;setScrubUI(S.cur)}}
+function unpark(){if(scrubSeg&&!scrubbing){clearSeg();S.items.forEach(function(it){if(it._mesh)placeItem(it)})}}
 function askAllApps(it){if(S.apps.length<2)return;
   modal('<h2>Show in all settings?</h2><p class="note" style="margin:0">Add this '+esc(it.name||'object')+' to every application, or keep it only in this one?</p><div class="acts"><button class="btn pri" id="aa-yes">All settings</button><button class="btn" data-x="1">Only this one</button></div>');
   $('aa-yes').addEventListener('click',function(){S.apps.forEach(function(a){if(a===S.apps[S.cur])return;a.items.push(copyOf(it))});closeModal();renderScrub();commit()})}
@@ -1013,31 +1022,22 @@ function applyFrac(e){if(!scrubSeg)return;var P=scrubSeg.P;
     else setItemMesh(f,{x:f.x+(t.x-f.x)*e,z:f.z+(t.z-f.z)*e,rot:angLerp(f.rot||0,t.rot||0,e)})});
   P.fOnly.forEach(function(f){if(f._mesh)f._mesh.scale.setScalar((f.scale||1)*Math.max(.0001,1-e))});
   scrubSeg.actors.forEach(function(a){a.g.scale.setScalar(Math.max(.0001,a.base*e))})}
-function scrub(t){var n=S.apps.length;if(n<2)return;t=clamp(t,0,n-1);var i=Math.min(Math.floor(t+1e-6),n-2),frac=t-i;
-  if(!scrubSeg||scrubSeg.i!==i){if(S.cur!==i)goApp(i,true);enterSeg(i)}applyFrac(frac);scrubT=t;setScrubUI(t)}
-function scrubSettle(){var n=S.apps.length,near=clamp(Math.round(scrubT),0,n-1);scrubbing=false;
-  if(Math.abs(scrubT-near)<0.02){clearSeg();goApp(near,false);scrubT=near;setScrubUI(near);commit()}
-  else{setScrubUI(scrubT)}}
-/* bottom scrub slider */
-function setScrubUI(t){var n=S.apps.length;if(n<2)return;var frac=t/(n-1);
-  $('scrub-knob').style.left=(frac*100)+'%';$('scrub-fill').style.width=(frac*100)+'%';
-  var near=clamp(Math.round(t),0,n-1);$('scrub-label').textContent=(Math.abs(t-near)<.02?S.apps[near].name:'Morphing '+S.apps[Math.floor(t)].name+' \u2192 '+S.apps[Math.min(n-1,Math.floor(t)+1)].name)}
-function renderScrub(){var n=S.apps.length,show=n>1&&!document.querySelector('.app').hidden;$('scrub').hidden=!show;if(!show){clearSeg();scrubbing=false;return}
-  var dc=$('scrub-dots');dc.innerHTML='';for(var i=0;i<n;i++){var d=document.createElement('div');d.className='dot';d.style.left=(i/(n-1)*100)+'%';d.dataset.i=i;
-    var b=document.createElement('b');b.textContent=S.apps[i].name;d.appendChild(b);dc.appendChild(d)}
-  if(scrubT>n-1)scrubT=S.cur;setScrubUI(scrubbing?scrubT:S.cur)}
-function scrubXToT(clientX){var tr=$('scrub-track'),r=tr.getBoundingClientRect(),n=S.apps.length;return clamp((clientX-r.left)/r.width,0,1)*(n-1)}
-(function(){var k=$('scrub-knob'),tr=$('scrub-track');
-  function down(e){if(S.apps.length<2)return;e.preventDefault();scrubbing=true;setSel([]);scrub(scrubXToT(e.clientX!=null?e.clientX:(e.touches&&e.touches[0].clientX)));
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up)}
-  function move(e){if(scrubbing)scrub(scrubXToT(e.clientX))}
-  function up(){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);if(scrubbing)scrubSettle()}
-  k.addEventListener('pointerdown',down);tr.addEventListener('pointerdown',function(e){if(e.target===k)return;down(e)});
-  $('scrub-dots').addEventListener('click',function(e){var d=e.target.closest('.dot');if(d){var i=+d.dataset.i;scrubbing=false;clearSeg();goApp(i,false);scrubT=i;setScrubUI(i)}})})();
+/* play morph: animate first application -> last -> first, then stop */
+function morphTo(t){var n=S.apps.length;if(n<2)return;t=clamp(t,0,n-1);var i=Math.min(Math.floor(t+1e-6),n-2),frac=t-i;
+  if(!scrubSeg||scrubSeg.i!==i){if(S.cur!==i)goApp(i,true);enterSeg(i)}applyFrac(ease(frac))}
+var playRAF=null;
+function stopPlay(){if(!playRAF)return;cancelAnimationFrame(playRAF);playRAF=null;scrubbing=false;clearSeg();goApp(0,false);renderApps()}
+function playMorph(){if(S.apps.length<2)return;if(playRAF){stopPlay();return}
+  scrubbing=true;setSel([]);goApp(0,true);var n=S.apps.length,seg=1800,total=(n-1)*2*seg,start=performance.now();
+  function step(now){var el=now-start;if(el>=total){stopPlay();return}
+    var segs=el/seg,t=segs<=(n-1)?segs:((n-1)*2-segs);morphTo(t);playRAF=requestAnimationFrame(step)}
+  playRAF=requestAnimationFrame(step);renderApps()}
+function renderScrub(){renderApps()}
 
 $('apps').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.id==='app-play'){playMorph();return}
   if(b.id==='app-add')openPop('add');else if(b.dataset.e)openPop('edit');
-  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){closePop();goApp(+b.dataset.i);commit()}});
+  else if(b.dataset.i!=null&&+b.dataset.i!==S.cur){stopPlay();closePop();goApp(+b.dataset.i);commit()}});
 pop.addEventListener('submit',function(e){e.preventDefault();var name=$('app-name').value.trim().slice(0,40);if(!name){$('app-name').focus();return}
   if(popMode==='add'){S.apps.push({name:name,items:$('app-copy').checked?S.items.map(copyOf):[]});goApp(S.apps.length-1)}
   else{S.apps[S.cur].name=name;renderApps()}
@@ -1050,6 +1050,7 @@ function cam3d(){var W=R.w/1000,D=R.d/1000,H=R.h/1000,m=Math.max(W,D);controls.t
 $('v3d').addEventListener('click',cam3d);
 $('vtop').addEventListener('click',function(){var m=Math.max(R.w,R.d)/1000;controls.target.set(0,0,0);camera.position.set(0,m*1.75+2,.01);controls.update()});
 $('snap').addEventListener('click',function(){snapOn=!snapOn;this.setAttribute('aria-pressed',snapOn)});
+$('dim').addEventListener('click',function(){showDim=!showDim;this.setAttribute('aria-pressed',showDim);['A','B','C','D'].forEach(function(k){if(labelG[k])labelG[k].visible=showDim})});
 $('multi').addEventListener('click',function(){multiMode=!multiMode;this.setAttribute('aria-pressed',multiMode)});
 $('help').addEventListener('click',function(){var hn=$('hint');hn.hidden=!hn.hidden;this.setAttribute('aria-expanded',!hn.hidden)});
 $('undo').addEventListener('click',undo);$('redo').addEventListener('click',redo);
@@ -1094,7 +1095,7 @@ function api(a,body){var o={credentials:'same-origin'};if(body){o.method='POST';
 function screen(n){['boot','auth','home'].forEach(function(id){$(id).hidden=id!==n});document.querySelector('.app').hidden=n!=='plan';
   var bar=n==='home'||n==='plan';$('top').hidden=!bar;document.body.classList.toggle('has-top',bar);$('save-now').disabled=n!=='plan';$('share-now').disabled=!(n==='plan'&&curProj&&curProj.mine&&me&&me.haworth);$('me-menu').hidden=true;
   if(n!=='plan'){$('pname').textContent='';setSave('')}
-  $('secs').hidden=n!=='plan';if(n==='plan'){resize();renderScrub()}else $('scrub').hidden=true;if(n==='auth'){me=null;$('au-pass').value='';$('au-pass2').value='';$('au-name').value='';setAuthMode('in')}}
+  $('secs').hidden=n!=='plan';if(n==='plan'){resize();renderApps()}if(n==='auth'){me=null;$('au-pass').value='';$('au-pass2').value='';$('au-name').value='';setAuthMode('in')}}
 function showErr(id,t){var e=$(id);e.textContent=t||'';e.hidden=!t}
 function setAuthMode(m){authMode=m;var up=m==='up';$('au-name').hidden=!up;$('au-pass2').hidden=!up;$('au-go').textContent=up?'Create account':'Click to login';$('au-switch').textContent=up?'Back to login':'Sign up';
   $('au-pass').autocomplete=up?'new-password':'current-password';$('au-pass').placeholder=up?'Choose a 6-digit passcode':'Enter your passcode';showErr('au-err','')}
