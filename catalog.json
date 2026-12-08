@@ -112,12 +112,12 @@
     "file": "BuzziBlox Hexa.glb",
     "icon": "icons/buzziblox-hexa.jpg",
     "absorption": [
-      0.05,
-      0.15,
+      0.11,
+      0.33,
+      0.38,
       0.35,
-      0.55,
-      0.65,
-      0.7
+      0.34,
+      0.34
     ]
   },
   {
@@ -128,12 +128,12 @@
     "file": "BuzziBlox Rectangle.glb",
     "icon": "icons/buzziblox-rectangle.jpg",
     "absorption": [
-      0.06,
-      0.18,
-      0.42,
+      0.22,
       0.66,
-      0.78,
-      0.84
+      0.76,
+      0.7,
+      0.68,
+      0.68
     ]
   },
   {
@@ -144,12 +144,12 @@
     "file": "BuzzBlox Square.glb",
     "icon": "icons/buzziblox-square.jpg",
     "absorption": [
-      0.05,
-      0.15,
+      0.11,
+      0.33,
+      0.38,
       0.35,
-      0.55,
-      0.65,
-      0.7
+      0.34,
+      0.34
     ]
   },
   {
@@ -365,21 +365,5 @@
     "mount": "floor",
     "icon": "icons/tate-soft-stool.jpg",
     "file": "Tate soft stool.glb"
-  },
-  {
-    "key": "tate-colour-chair",
-    "name": "Tate Colour Chair",
-    "category": "furniture",
-    "mount": "floor",
-    "icon": "icons/tate-colour-chair.jpg",
-    "file": "Tate colour chair.glb"
-  },
-  {
-    "key": "tate-colour-stool",
-    "name": "Tate Colour Stool",
-    "category": "furniture",
-    "mount": "floor",
-    "icon": "icons/tate-colour-stool.jpg",
-    "file": "Tate colour stool.glb"
   }
 ]
